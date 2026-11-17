@@ -96,9 +96,9 @@ function resolveOneStep(step: ManifestStepLike): ResolvedExecutionStep[] {
         {
           manifestStepId: id,
           tool: 'brevo',
-          action: 'prepare_campaign',
-          payload: { name: campaignName, subject: params.subject, htmlContent },
-          label: 'Brevo — create list & campaign',
+          action: 'create_list',
+          payload: { name: `${campaignName} — contacts` },
+          label: 'Brevo — create contact list',
         },
         {
           manifestStepId: id,
@@ -106,6 +106,16 @@ function resolveOneStep(step: ManifestStepLike): ResolvedExecutionStep[] {
           action: 'sync_contacts',
           payload: { _from_pipeline: true },
           label: 'Brevo — add contacts to list',
+        },
+        // Brevo's /emailCampaigns rejects creating a campaign against a list
+        // that has no contacts yet, so the campaign can only be created
+        // after sync_contacts has populated the list above — not before.
+        {
+          manifestStepId: id,
+          tool: 'brevo',
+          action: 'create_campaign',
+          payload: { name: campaignName, subject: params.subject, htmlContent, _from_pipeline: true },
+          label: 'Brevo — create campaign',
         },
         {
           manifestStepId: id,
@@ -448,12 +458,17 @@ export function applyPipelineToPayload(
     delete payload._from_pipeline;
   }
 
+  if (resolved.tool === 'brevo' && resolved.action === 'create_campaign' && payload._from_pipeline) {
+    payload.listIds = ctx.metadata?.brevoListId != null ? [ctx.metadata.brevoListId] : payload.listIds;
+    delete payload._from_pipeline;
+  }
+
   if (resolved.tool === 'brevo' && resolved.action === 'send_campaign_now' && payload._from_pipeline) {
     payload.campaign_id = ctx.campaignId ?? ctx.metadata?.brevoCampaignId;
     delete payload._from_pipeline;
   }
 
-  if (resolved.tool === 'brevo' && resolved.action === 'prepare_campaign') {
+  if (resolved.tool === 'brevo' && (resolved.action === 'create_campaign' || resolved.action === 'prepare_campaign')) {
     if (manifestParams.htmlContent && !payload.htmlContent) {
       payload.htmlContent = manifestParams.htmlContent;
     }

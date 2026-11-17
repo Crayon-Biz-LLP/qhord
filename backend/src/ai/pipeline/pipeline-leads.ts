@@ -197,10 +197,21 @@ export function mergePipelineContext(
     if (data.job_id) {
       next.clayJobId = String(data.job_id);
     }
-    if (tool === 'brevo' && data.list_id != null) {
+    // Brevo's create_list and create_campaign responses both look like
+    // { id: <number> } — action-gate which one each id actually means,
+    // otherwise a freshly-created (still-empty) list's id gets mistaken
+    // for a campaign id.
+    if (tool === 'brevo' && action === 'create_list' && data.id != null) {
+      next.metadata = { ...next.metadata, brevoListId: data.id };
+    }
+    if (tool === 'brevo' && action === 'prepare_campaign' && data.list_id != null) {
       next.metadata = { ...next.metadata, brevoListId: data.list_id };
     }
-    if (tool === 'brevo' && (data.campaign_id != null || data.id != null)) {
+    if (
+      tool === 'brevo' &&
+      (action === 'create_campaign' || action === 'prepare_campaign') &&
+      (data.campaign_id != null || data.id != null)
+    ) {
       const cid = data.campaign_id ?? data.id;
       next.campaignId = cid as number | string;
       next.metadata = { ...next.metadata, brevoCampaignId: cid };
