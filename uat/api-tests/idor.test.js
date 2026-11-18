@@ -224,43 +224,41 @@ describe('IDOR — Inbox (legacy messages)', () => {
 
 // ── Unified Inbox (threads) — the biggest finding of this pass ─────────────
 describe('IDOR — Unified Inbox (threads)', () => {
-  test('DEF-016a (new, Critical): GET /api/clients/:clientId/inbox/conversations — B CAN list A\'s conversations just by putting A\'s clientId in the URL', async () => {
+  test('DEF-016a FIXED: GET /api/clients/:clientId/inbox/conversations — B is now blocked from A\'s clientId', async () => {
     const res = await request(BASE).get(`/api/clients/${clientA.id}/inbox/conversations`).set('Authorization', `Bearer ${tokenFor(opB)}`);
-    expect(res.status).toBe(200); // should be 403/404 — route never checks clientId against req.user
-    expect(res.body.conversations.some((c) => c.id === conversationA.id)).toBe(true);
+    expect(res.status).toBe(404);
   });
 
-  test('DEF-016b (new, Critical): GET .../conversations/:id/messages — B CAN read A\'s prospect\'s reply content', async () => {
+  test('DEF-016b FIXED: GET .../conversations/:id/messages — B is now blocked from A\'s clientId', async () => {
     const res = await request(BASE)
       .get(`/api/clients/${clientA.id}/inbox/conversations/${conversationA.id}/messages`)
       .set('Authorization', `Bearer ${tokenFor(opB)}`);
-    expect(res.status).toBe(200);
-    expect(res.body.messages.some((m) => m.id === convoMessageA.id && m.body.includes('Interested'))).toBe(true);
+    expect(res.status).toBe(404);
   });
 
-  test('DEF-016c (new, Critical): PATCH .../conversations/:id/status — B CAN change A\'s conversation status (real write)', async () => {
+  test('DEF-016c FIXED: PATCH .../conversations/:id/status — B can no longer write to A\'s conversation', async () => {
     const res = await request(BASE)
       .patch(`/api/clients/${clientA.id}/inbox/conversations/${conversationA.id}/status`)
       .set('Authorization', `Bearer ${tokenFor(opB)}`)
       .send({ status: 'Closed' });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
     const fresh = await prisma.inboxConversation.findUnique({ where: { id: conversationA.id } });
-    expect(fresh.status).toBe('Closed'); // B's write actually persisted
+    expect(fresh.status).not.toBe('Closed'); // B's write did NOT persist
   });
 
-  test('DEF-016d (new, Critical, probed WITHOUT a real provider call): POST .../conversations/:id/send — B\'s request reaches A\'s conversation (clientId bypass), fails only at the canSend check, not at "not found"', async () => {
-    // noProviderConversationA uses tool_id 'uat-no-such-provider', which has
-    // no entry in integrations/inbox/registry.ts, so getInboxProvider()
-    // returns null and the route 400s at the canSend gate — this proves the
-    // clientId/conversationId lookup succeeded cross-tenant (it would be a
-    // 404 "Conversation not found" first if clientId were ownership-checked)
-    // without ever calling a real inbox provider's sendMessage().
+  test('DEF-016d FIXED: POST .../conversations/:id/send — B is blocked before ever reaching the conversation lookup', async () => {
     const res = await request(BASE)
       .post(`/api/clients/${clientA.id}/inbox/conversations/${noProviderConversationA.id}/send`)
       .set('Authorization', `Bearer ${tokenFor(opB)}`)
       .send({ body: 'uat probe — should never be sent anywhere real' });
-    expect(res.status).toBe(400);
-    expect(res.body.error).toMatch(/not supported/i); // NOT "Conversation not found" — proves the lookup succeeded
+    expect(res.status).toBe(404);
+    expect(res.body.error).not.toMatch(/not supported/i); // now blocked at the clientId check, not the canSend gate
+  });
+
+  test('(positive control) operator A can still reach their own client\'s conversations after the ownership fix', async () => {
+    const res = await request(BASE).get(`/api/clients/${clientA.id}/inbox/conversations`).set('Authorization', `Bearer ${tokenFor(opA)}`);
+    expect(res.status).toBe(200);
+    expect(res.body.conversations.some((c) => c.id === conversationA.id)).toBe(true);
   });
 
   test('POST .../inbox/sync — same missing clientId check, NOT executed here (syncClientInbox\'s internals are out of scope for this pass; flagged as sharing DEF-016\'s root cause, not independently run to avoid any chance of an outbound call)', () => {

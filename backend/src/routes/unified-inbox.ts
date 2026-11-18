@@ -4,9 +4,15 @@ import { requireAuth } from '../middleware/auth';
 import { getInboxProvider, canToolSend, INBOX_PROVIDER_IDS } from '../integrations/inbox/registry';
 import { InboxProviderContext } from '../integrations/inbox/types';
 import { getConnectedInboxProviders, syncClientInbox } from '../services/inbox-sync.service';
+import { requireClientOwnership } from '../middleware/ownership';
 
 const router = Router();
 router.use(requireAuth);
+// DEF-016: every route below starts with /:clientId — none of them checked
+// that the caller actually owns that client, so operator B could read/send/
+// change-status on ANY other tenant's conversations just by putting A's
+// clientId in the URL. This scopes all of them in one place.
+router.use('/:clientId', requireClientOwnership);
 
 // new prisma models aren't in the generated types until `prisma generate` runs
 const db = prisma as any;
