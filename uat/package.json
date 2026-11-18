@@ -4,7 +4,7 @@
   "description": "UAT tooling for Qhord — entirely separate from backend/ and frontend/ package.json so nothing here touches application code or config. Requires the backend running separately (see setup.md) with EXECUTION_MODE=mock and GROQ_API_KEY unset for cost safety.",
   "scripts": {
     "gen": "node gen-route-matrix.js && node gen-auth-matrix-cases.js && node gen-merge-test-cases.js",
-    "test:regression": "cd api-tests && npx jest security-regression.test.js idor.test.js functional-p0.test.js functional-p0-remaining.test.js --testTimeout=30000 --runInBand",
+    "test:regression": "cd api-tests && npx jest security-regression.test.js idor.test.js functional-p0.test.js functional-p0-remaining.test.js def-003-leaked-credential.test.js --testTimeout=30000 --runInBand",
     "test:security-disposable": "cd api-tests && npx jest security-disposable.test.js --testTimeout=60000 --runInBand",
     "uat": "npm run test:regression"
   }
