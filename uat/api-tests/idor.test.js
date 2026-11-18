@@ -296,21 +296,23 @@ describe('IDOR — Settings', () => {
     expect(res.body.integrations).toEqual([]); // B has no tool accounts — this part is correctly scoped
   });
 
-  test('DEF-019 (new, High — NOT an IDOR in the route itself, a bootstrap bug): first GET /api/settings for a brand-new operator silently merges them into an ARBITRARY pre-existing workspace and leaks its real team roster', async () => {
-    // lib/operator-bootstrap.ts's ensureOperatorBootstrap(), called by this
-    // route, does `prisma.workspace.findFirst()` with ZERO scoping when the
-    // calling operator has no workspace yet, and permanently attaches them
-    // to whatever workspace that returns. In this environment that is a
-    // real, pre-existing workspace with a real operator in it — so B (who
-    // has no relationship to that workspace at all) ends up seeing that
-    // operator's name/email/role/created_at in `team`, and is now actually
-    // linked to their workspace_id in the DB, not just misreported.
+  test('DEF-019 FIXED: first GET /api/settings for a brand-new operator gets a WORKSPACE OF THEIR OWN, never an existing one', async () => {
+    // ensureOperatorBootstrap() no longer falls back to workspace.findFirst()
+    // — a workspace-less operator always gets a freshly created workspace.
     const res = await request(BASE).get('/api/settings').set('Authorization', `Bearer ${tokenFor(opB)}`);
     expect(res.status).toBe(200);
-    expect(res.body.team.length).toBeGreaterThan(0); // documents the actual (buggy) behavior
-    const fresh = await prisma.operator.findUnique({ where: { id: opB.id } });
-    expect(fresh.workspace_id).not.toBeNull(); // B was really merged into someone else's workspace
-    expect(fresh.workspace_id).not.toBe(workspace.id); // not even OUR fixture workspace — a pre-existing, unrelated one
+    expect(res.body.team.length).toBe(1); // only B themselves — nobody else's roster leaks in
+    expect(res.body.team[0].id).toBe(opB.id);
+    const fresh = await prisma.operator.findUnique({ where: { id: opB.id }, include: { workspace: true } });
+    expect(fresh.workspace_id).not.toBeNull();
+    expect(fresh.workspace_id).not.toBe(workspace.id); // not our fixture workspace
+    expect(fresh.workspace.name).toBe(`${opB.name}'s Workspace`); // a real, freshly created one, scoped to B
+    // Confirm nobody else got pulled into it either, and clean it up (the
+    // file's own afterAll doesn't know about this bootstrap-created workspace).
+    const otherMembers = await prisma.operator.count({ where: { workspace_id: fresh.workspace_id, id: { not: opB.id } } });
+    expect(otherMembers).toBe(0);
+    await prisma.operator.update({ where: { id: opB.id }, data: { workspace_id: null } });
+    await prisma.workspace.delete({ where: { id: fresh.workspace_id } });
   });
 });
 
