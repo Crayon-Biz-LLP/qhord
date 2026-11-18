@@ -161,11 +161,18 @@ describe('IDOR — Workflows', () => {
 // ── Deals: DEF-013 — PUT has NO ownership check at all. No GET/:id or
 //    DELETE endpoint exists on deals.ts, so there is nothing to test there. ──
 describe('IDOR — Deals', () => {
-  test('DEF-013 (confirmed again): PUT /api/deals/:id — B CAN change A\'s deal', async () => {
+  test('DEF-013 FIXED: PUT /api/deals/:id — B is now blocked from A\'s deal', async () => {
     const res = await request(BASE).put(`/api/deals/${dealA.id}`).set('Authorization', `Bearer ${tokenFor(opB)}`).send({ stage: 'Closed' });
-    expect(res.status).toBe(200); // should be 403/404 — documents the live gap
+    expect(res.status).toBe(404);
     const fresh = await prisma.deal.findUnique({ where: { id: dealA.id } });
-    expect(fresh.stage).toBe('Closed'); // the write actually went through
+    expect(fresh.stage).not.toBe('Closed'); // B's write did NOT go through
+  });
+
+  test('(positive control) operator A can still update their own deal', async () => {
+    const res = await request(BASE).put(`/api/deals/${dealA.id}`).set('Authorization', `Bearer ${tokenFor(opA)}`).send({ stage: 'Proposal' });
+    expect(res.status).toBe(200);
+    const fresh = await prisma.deal.findUnique({ where: { id: dealA.id } });
+    expect(fresh.stage).toBe('Proposal');
     await prisma.deal.update({ where: { id: dealA.id }, data: { stage: 'New Lead' } }); // restore
   });
   test('No GET /api/deals/:id or DELETE /api/deals/:id route exists (N/A, not a gap to test)', () => {

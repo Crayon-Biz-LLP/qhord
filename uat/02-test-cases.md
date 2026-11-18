@@ -227,12 +227,12 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 - Test data: deal payload
 - Expected: A WorkflowRun starts with triggerSource='deal_created'
 
-**DEALS-002** [P0 / Security/IDOR] — DEF-013 (NEW, High, confirmed live): PUT /deals/:id has NO ownership check at all — any authenticated operator can edit/close any other tenant’s deal
+**DEALS-002** [P0 / Security/IDOR] — DEF-013 FIXED: PUT /deals/:id now has the same client-ownership check as every other mutating route
 - Role: operator B
 - Preconditions: Deal belongs to operator A's client
 - Steps: PUT /deals/:id as B
 - Test data: dealId=<A's>
-- Expected: CONFIRMED live (api-tests, this pass): 200, the deal’s stage actually changes in the DB. Unlike campaigns/workflows/clients, routes/deals.ts does prisma.deal.update({where:{id}}) with zero created_by_operator_id / client ownership filter
+- Expected: FIXED and verified: 404, the deal's stage is unchanged. routes/deals.ts now does prisma.deal.findFirst({where:{id, client:{created_by_operator_id}}}) before updating, matching campaigns/workflows/clients
 
 **DEALS-003** [P0 / Functional] — Stage changes persist and are reflected in pipeline totals immediately
 - Role: operator
