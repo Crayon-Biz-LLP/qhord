@@ -605,11 +605,6 @@
     "status": 401
   },
   {
-    "key": "POST /api/nodes/test-nodes",
-    "case": "should-require-auth",
-    "status": 200
-  },
-  {
     "key": "POST /api/approvals/submit",
     "case": "no-token",
     "status": 401

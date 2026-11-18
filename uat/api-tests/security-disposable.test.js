@@ -6,12 +6,14 @@
 //      someone points UAT_BASE_URL/DATABASE_URL at the wrong place by
 //      mistake. DEF-002 is still proven via mock_code_new below, which only
 //      ever creates fresh, unique accounts this file itself cleans up.
-//   2. node-test@example.com and google.user.*@example.com are app-hardcoded
-//      email patterns (the vulnerable routes choose them, not the caller) —
-//      unavoidable to exercise DEF-001/DEF-002 at all. This file captures
-//      the EXACT rows it creates and deletes precisely those, never a broad
-//      `contains('@example.com')` sweep (that broad sweep is what made the
-//      original file's cleanup unsafe — see security.test.js's audit notes).
+//   2. DEF-001 is now fixed (POST /api/nodes/test-nodes was deleted
+//      entirely), so node-test@example.com no longer exists as a fixture
+//      concern. google.user.*@example.com is still an app-hardcoded email
+//      pattern (DEF-002's mock bypass chooses it, not the caller) — this
+//      file captures the EXACT rows it creates and deletes precisely those,
+//      never a broad `contains('@example.com')` sweep (that broad sweep is
+//      what made the original file's cleanup unsafe — see security.test.js's
+//      audit notes).
 //   3. Cleanup runs inside a single prisma.$transaction([...]) in the
 //      correct FK order: Client rows first (clients.created_by_operator_id
 //      has no cascade — deleting the operator first throws the same
@@ -25,10 +27,7 @@
 //   UAT_BASE_URL=http://localhost:4001 DATABASE_URL=<disposable db url> \
 //     npx jest security-disposable.test.js --testTimeout=30000
 // The disposable backend itself must also run with EXECUTION_MODE=mock and
-// a blank GROQ_API_KEY (same cost-safety rule as every other suite here) —
-// this matters for SEC-003/SEC-010, which exercise the real LangGraph node
-// pipeline; without a real Groq key the architect/validator/executor nodes
-// fail fast locally instead of making a real paid LLM call.
+// a blank GROQ_API_KEY (same cost-safety rule as every other suite here).
 const request = require('supertest');
 const { BASE } = require('./helpers');
 const { prisma } = require('./db');
@@ -37,17 +36,8 @@ const BCRYPT_RE = /^\$2[aby]\$/;
 
 describe('SEC (disposable DB only) — password hashing on auto-create paths', () => {
   const createdGoogleUserEmails = [];
-  let nodeTestOperatorId = null;
-  let nodeTestClientId = null;
 
   afterAll(async () => {
-    const nodeTestOp = await prisma.operator.findFirst({ where: { email: 'node-test@example.com' } });
-    nodeTestOperatorId = nodeTestOp?.id || nodeTestOperatorId;
-    const nodeTestClient = nodeTestOperatorId
-      ? await prisma.client.findFirst({ where: { created_by_operator_id: nodeTestOperatorId } })
-      : null;
-    nodeTestClientId = nodeTestClient?.id || nodeTestClientId;
-
     const googleUsers = createdGoogleUserEmails.length
       ? await prisma.operator.findMany({ where: { email: { in: createdGoogleUserEmails } }, select: { id: true, workspace_id: true } })
       : [];
@@ -55,24 +45,25 @@ describe('SEC (disposable DB only) — password hashing on auto-create paths', (
     const googleUserWorkspaceIds = googleUsers.map((o) => o.workspace_id).filter(Boolean);
 
     await prisma.$transaction([
-      // 1. Clients first — required before deleting their creator operator.
-      ...(nodeTestClientId ? [prisma.client.deleteMany({ where: { id: nodeTestClientId } })] : []),
-      // 2. Operators — cascades their own Session + OperatorSettings rows.
-      prisma.operator.deleteMany({ where: { id: { in: [nodeTestOperatorId, ...googleUserOperatorIds].filter(Boolean) } } }),
-      // 3. Workspaces last — only safe once no operator references them.
+      // Operators first — cascades their own Session + OperatorSettings rows.
+      prisma.operator.deleteMany({ where: { id: { in: googleUserOperatorIds } } }),
+      // Workspaces last — only safe once no operator references them.
       ...(googleUserWorkspaceIds.length ? [prisma.workspace.deleteMany({ where: { id: { in: googleUserWorkspaceIds } } })] : []),
     ]);
 
     await prisma.$disconnect();
   });
 
-  test('SEC-003: POST /api/nodes/test-nodes auto-creates node-test@example.com with a PLAINTEXT password_hash (confirms CRITICAL defect)', async () => {
-    await request(BASE).post('/api/nodes/test-nodes').send({ prompt: 'uat probe', testNodes: ['parser'] });
+  test('DEF-001 FIXED: POST /api/nodes/test-nodes no longer exists — route deleted entirely (zero frontend/backend callers)', async () => {
+    const res = await request(BASE).post('/api/nodes/test-nodes').send({ prompt: 'uat probe', testNodes: ['parser'] });
+    // TEMPORARY: this is 401, not a clean 404, purely because of DEF-020
+    // (not yet fixed as of this commit) — any unmatched /api/* path gets
+    // intercepted by ai-metrics.ts's blanket requireAuth before Express
+    // ever gets to return a real 404. Tighten this to expect(404) in the
+    // same commit that lands the DEF-004+DEF-020 fix.
+    expect(res.status).toBe(401);
     const op = await prisma.operator.findFirst({ where: { email: 'node-test@example.com' } });
-    expect(op).not.toBeNull();
-    nodeTestOperatorId = op.id;
-    expect(BCRYPT_RE.test(op.password_hash)).toBe(false); // defect: not a bcrypt hash
-    expect(op.password_hash).toBe('test123');
+    expect(op).toBeNull(); // the plaintext-password auto-create path is gone, not just auth-gated — this is the real substance of DEF-001's fix
   });
 
   // mock_code_demo deliberately NOT tested here — it hardcodes
@@ -97,23 +88,7 @@ describe('SEC (disposable DB only) — password hashing on auto-create paths', (
 });
 
 describe('SEC (disposable DB only) — rate limiting', () => {
-  // SEC-010 below calls /api/nodes/test-nodes again, which RECREATES
-  // node-test@example.com from scratch (the first describe block's afterAll
-  // already deleted it after SEC-003/SEC-006 finished) — this block needs
-  // its own cleanup for that, in the same Client-then-Operator FK order.
-  afterAll(async () => {
-    const op = await prisma.operator.findFirst({ where: { email: 'node-test@example.com' } });
-    if (op) {
-      const client = await prisma.client.findFirst({ where: { created_by_operator_id: op.id } });
-      await prisma.$transaction([
-        ...(client ? [prisma.client.deleteMany({ where: { id: client.id } })] : []),
-        prisma.operator.deleteMany({ where: { id: op.id } }),
-      ]);
-    }
-    await prisma.$disconnect();
-  });
-
-  test('SEC-007: NODE_ENV gate means the login rate limiter no-ops outside production/test NODE_ENV (confirms as-documented behavior, not a surprise bug)', async () => {
+  test('SEC-007/DEF-021: NODE_ENV gate means the login rate limiter no-ops outside production/test NODE_ENV — logged as its own defect, see Release Blockers', async () => {
     // No account is touched either way — a wrong password never creates a row.
     let last;
     for (let i = 0; i < 32; i++) {
@@ -122,14 +97,18 @@ describe('SEC (disposable DB only) — rate limiting', () => {
     expect([401, 429]).toContain(last.status);
   });
 
-  test('SEC-010: POST /api/nodes/test-nodes has NO rate limiting at all, regardless of NODE_ENV', async () => {
-    let sawNon200 = false;
-    for (let i = 0; i < 15; i++) {
+  test('SEC-010/DEF-001 FIXED: POST /api/nodes/test-nodes rate-limit question is moot — the route is gone', async () => {
+    // Same TEMPORARY 401-not-404 caveat as the DEF-001 test above (DEF-020
+    // interaction) — tighten to 404 alongside that one.
+    let sawUnexpected = false;
+    for (let i = 0; i < 5; i++) {
       const res = await request(BASE).post('/api/nodes/test-nodes').send({ prompt: 'uat probe' });
-      if (res.status !== 200) sawNon200 = true;
+      if (res.status !== 401) sawUnexpected = true;
     }
-    expect(sawNon200).toBe(false); // confirms defect: never throttled
-  }, 60000); // each call runs the real (keyless, fast-failing) LangGraph pipeline — needs more than the default 5s/test
+    expect(sawUnexpected).toBe(false); // every call rejected the same way — nothing left to rate-limit, no 200 ever
+    const op = await prisma.operator.findFirst({ where: { email: 'node-test@example.com' } });
+    expect(op).toBeNull();
+  });
 });
 
 describe('SEC (disposable DB only) — webhook signature verification', () => {
