@@ -1,0 +1,11 @@
+{
+  "name": "qhord-uat",
+  "private": true,
+  "description": "UAT tooling for Qhord — entirely separate from backend/ and frontend/ package.json so nothing here touches application code or config. Requires the backend running separately (see setup.md) with EXECUTION_MODE=mock and GROQ_API_KEY unset for cost safety.",
+  "scripts": {
+    "gen": "node gen-route-matrix.js && node gen-auth-matrix-cases.js && node gen-merge-test-cases.js",
+    "test:auth": "cd api-tests && npx jest auth-matrix idor --testTimeout=30000",
+    "test:security": "cd api-tests && npx jest security.test.js --testTimeout=30000",
+    "uat": "npm run gen && npm run test:auth"
+  }
+}

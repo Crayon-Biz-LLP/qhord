@@ -1,0 +1,1522 @@
+[
+  {
+    "key": "GET /api/auth/me",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/auth/me",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/auth/me",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/auth/profile",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/auth/profile",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/auth/profile",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/auth/change-password",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/auth/change-password",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/auth/change-password",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/2fa/setup",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/2fa/setup",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/2fa/setup",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/2fa/verify",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/2fa/verify",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/2fa/verify",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/auth/google/callback",
+    "case": "should-require-auth",
+    "status": 302
+  },
+  {
+    "key": "GET /api/auth/sessions",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/auth/sessions",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/auth/sessions",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/sessions/:id/revoke",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/sessions/:id/revoke",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/sessions/:id/revoke",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/sessions/revoke-all",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/sessions/revoke-all",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/sessions/revoke-all",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/logout",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/logout",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/auth/logout",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/clients/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/clients/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/clients/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/clients/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/clients/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/clients/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:clientId/inbox/conversations",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:clientId/inbox/conversations",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:clientId/inbox/conversations",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:clientId/inbox/conversations/:conversationId/messages",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:clientId/inbox/conversations/:conversationId/messages",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/clients/:clientId/inbox/conversations/:conversationId/messages",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients/:clientId/inbox/conversations/:conversationId/send",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients/:clientId/inbox/conversations/:conversationId/send",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients/:clientId/inbox/conversations/:conversationId/send",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients/:clientId/inbox/sync",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients/:clientId/inbox/sync",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/clients/:clientId/inbox/sync",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/clients/:clientId/inbox/conversations/:conversationId/status",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/clients/:clientId/inbox/conversations/:conversationId/status",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/clients/:clientId/inbox/conversations/:conversationId/status",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/apollo/status",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/apollo/status",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/apollo/status",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/apollo/mailboxes",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/apollo/mailboxes",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/apollo/mailboxes",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/smartlead/mailboxes",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/smartlead/mailboxes",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/smartlead/mailboxes",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/accounts/:clientId",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/accounts/:clientId",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/tools/accounts/:clientId",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/tools/accounts",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/tools/accounts",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/tools/accounts",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/tools/accounts/:id/test",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/tools/accounts/:id/test",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/tools/accounts/:id/test",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/tools/accounts/:id/config",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/tools/accounts/:id/config",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/tools/accounts/:id/config",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/tools/accounts/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/tools/accounts/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/tools/accounts/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/executions",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/executions",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/executions",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/executions",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/executions",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/executions",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/send-test",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/send-test",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/send-test",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/plan",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/plan",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/plan",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/campaigns",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/campaigns",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/campaigns",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/campaigns/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/campaigns/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/campaigns/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/campaigns/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/campaigns/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/campaigns/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/draft",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/draft",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/draft",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/campaigns/:id/draft",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/campaigns/:id/draft",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PATCH /api/campaigns/:id/draft",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/import/apollo",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/import/apollo",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/import/apollo",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/apollo/search",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/apollo/search",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/apollo/search",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/dedup",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/dedup",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/dedup",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/enrich",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/enrich",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/campaigns/:campaignId/leads/enrich",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/nodes/test-nodes",
+    "case": "should-require-auth",
+    "status": 200
+  },
+  {
+    "key": "POST /api/approvals/submit",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/approvals/submit",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/approvals/submit",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/approvals/review",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/approvals/review",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/approvals/review",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/approvals/pending",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/approvals/pending",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/approvals/pending",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/approvals/history/:campaignId",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/approvals/history/:campaignId",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/approvals/history/:campaignId",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/execution/trigger",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/execution/trigger",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/execution/trigger",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/execution/trigger",
+    "case": "non-admin-token",
+    "status": 403
+  },
+  {
+    "key": "GET /api/execution/status/:campaignId",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/execution/status/:campaignId",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/execution/status/:campaignId",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/queue/status",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/queue/status",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/queue/status",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/queue/status",
+    "case": "non-admin-token",
+    "status": 403
+  },
+  {
+    "key": "GET /api/queue/jobs/:jobId",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/queue/jobs/:jobId",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/queue/jobs/:jobId",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/queue/jobs/:jobId",
+    "case": "non-admin-token",
+    "status": 403
+  },
+  {
+    "key": "POST /api/queue/pause",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/pause",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/pause",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/pause",
+    "case": "non-admin-token",
+    "status": 403
+  },
+  {
+    "key": "POST /api/queue/resume",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/resume",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/resume",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/resume",
+    "case": "non-admin-token",
+    "status": 403
+  },
+  {
+    "key": "POST /api/queue/clear",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/clear",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/clear",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/clear",
+    "case": "non-admin-token",
+    "status": 403
+  },
+  {
+    "key": "POST /api/queue/trigger-approved",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/trigger-approved",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/trigger-approved",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/queue/trigger-approved",
+    "case": "non-admin-token",
+    "status": 403
+  },
+  {
+    "key": "GET /api/workflows",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/workflows/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/workflows/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/workflows/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/test-webhook",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/test-webhook",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/test-webhook",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows/:id/runs",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows/:id/runs",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/workflows/:id/runs",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/:id/runs",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/:id/runs",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/:id/runs",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/:id/test",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/:id/test",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/workflows/:id/test",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/workflows/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/workflows/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "DELETE /api/workflows/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/memory/insights",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/memory/insights",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/memory/insights",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-sdr/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-sdr/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-sdr/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-operator/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-operator/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-operator/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-engine/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-engine/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-engine/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/dashboard/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/dashboard/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/dashboard/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/status",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/status",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/status",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/credits",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/credits",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/credits",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/top-up",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/top-up",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/top-up",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/tools",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/tools",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/tools",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/check-tool-access",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/check-tool-access",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/check-tool-access",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/usage-history",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/usage-history",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/usage-history",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/usage-stats",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/usage-stats",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/usage-stats",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/plans",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/plans",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/subscription/plans",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/upgrade",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/upgrade",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/upgrade",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/create-payment-intent",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/create-payment-intent",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/create-payment-intent",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/confirm-top-up",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/confirm-top-up",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/confirm-top-up",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/create-checkout-session",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/create-checkout-session",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/create-checkout-session",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/consume-credits",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/consume-credits",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/subscription/consume-credits",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/priorities",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/priorities",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/priorities",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/recommendations",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/recommendations",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/recommendations",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/live-activity",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/live-activity",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/live-activity",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/health-table",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/health-table",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/command-center/health-table",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/settings",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/settings",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/settings",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/settings",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/settings",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/settings",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/leads",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/leads",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/leads",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/dashboard/metrics",
+    "case": "should-require-auth",
+    "status": 401
+  },
+  {
+    "key": "GET /api/analytics/summary",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/analytics/summary",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/analytics/summary",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/playbooks",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/playbooks",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/playbooks",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/playbooks",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/playbooks",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/playbooks",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/deals",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/deals",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/deals",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/deals",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/deals",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/deals",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/deals/:id",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/deals/:id",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/deals/:id",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/owners",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/owners",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/owners",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/owners",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/owners",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/owners",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/inbox",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/inbox",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/inbox",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/inbox",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/inbox",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "POST /api/inbox",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/inbox/:id/read",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/inbox/:id/read",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "PUT /api/inbox/:id/read",
+    "case": "tampered-token",
+    "status": 401
+  }
+]
