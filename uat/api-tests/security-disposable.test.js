@@ -4,8 +4,10 @@
 //      The mock_code_demo sub-test is omitted entirely rather than relying
 //      on "it's disposable so it's fine"; this file stays safe even if
 //      someone points UAT_BASE_URL/DATABASE_URL at the wrong place by
-//      mistake. DEF-002 is still proven via mock_code_new below, which only
-//      ever creates fresh, unique accounts this file itself cleans up.
+//      mistake. DEF-002 is now fixed — mock_code_new below confirms it no
+//      longer creates any account by default (mockAuthEnabled requires an
+//      explicit NODE_ENV+ENABLE_MOCK_AUTH opt-in this disposable backend
+//      doesn't have set).
 //   2. DEF-001 is now fixed (POST /api/nodes/test-nodes was deleted
 //      entirely), so node-test@example.com no longer exists as a fixture
 //      concern. google.user.*@example.com is still an app-hardcoded email
@@ -72,18 +74,20 @@ describe('SEC (disposable DB only) — password hashing on auto-create paths', (
   // DEF-002 (the OAuth mock bypass itself) is still fully proven below via
   // mock_code_new, which creates accounts this file owns and deletes.
 
-  test('SEC-006: ?code=mock_code_new creates a brand new, unlimited, free account every single call (own accounts only, captured for cleanup)', async () => {
+  test('DEF-002 FIXED: ?code=mock_code_new no longer bypasses anything by default — falls through to a real (failing) Google token exchange', async () => {
+    // mockAuthEnabled requires NODE_ENV==='development' AND
+    // ENABLE_MOCK_AUTH==='true' — this disposable backend runs without
+    // ENABLE_MOCK_AUTH set, so this is the real, secure-by-default state.
+    // 'mock_code_new' is now just a garbage code as far as auth.ts is
+    // concerned, so it falls to the real Google token-exchange branch,
+    // which rejects it — a single real call to Google's own OAuth
+    // endpoint, not a paid API, and unavoidable: proving the bypass is
+    // closed means proving it no longer short-circuits before that call.
+    const before = await prisma.operator.count({ where: { email: { startsWith: 'google.user.' } } });
     const r1 = await request(BASE).get('/api/auth/google/callback?code=mock_code_new').redirects(0);
-    const r2 = await request(BASE).get('/api/auth/google/callback?code=mock_code_new').redirects(0);
-    expect(r1.status).toBeGreaterThanOrEqual(300);
-    expect(r2.status).toBeGreaterThanOrEqual(300);
-    expect(r1.headers.location || '').toMatch(/token=/);
-    expect(r2.headers.location || '').toMatch(/token=/);
-
-    const before = createdGoogleUserEmails.length;
-    const rows = await prisma.operator.findMany({ where: { email: { startsWith: 'google.user.' } }, select: { email: true } });
-    createdGoogleUserEmails.push(...rows.map((r) => r.email).filter((e) => !createdGoogleUserEmails.includes(e)));
-    expect(createdGoogleUserEmails.length).toBeGreaterThanOrEqual(before + 2); // two distinct free accounts, no verification, no limit
+    expect(r1.headers.location || '').not.toMatch(/token=/); // no session issued
+    const after = await prisma.operator.count({ where: { email: { startsWith: 'google.user.' } } });
+    expect(after).toBe(before); // no new free account created
   });
 });
 

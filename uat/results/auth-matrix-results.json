@@ -75,11 +75,6 @@
     "status": 401
   },
   {
-    "key": "GET /api/auth/google/callback",
-    "case": "should-require-auth",
-    "status": 302
-  },
-  {
     "key": "GET /api/auth/sessions",
     "case": "no-token",
     "status": 401

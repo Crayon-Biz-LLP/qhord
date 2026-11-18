@@ -42,11 +42,17 @@ const SKIP_EXACT = new Set([
   'POST /api/auth/resend-verification',
 ]);
 
-// Routes already CONFIRMED live-broken (Phase 3) get P0 — everything else
-// generated here is a passing regression guard, which is P1 at most, per
-// the review correction: P0 is reserved for confirmed-open defects and
-// release-blocking business flows, not generic "this correctly 401s" checks.
-const CONFIRMED_OPEN_DEFECT = new Set(['POST /api/nodes/test-nodes', 'GET /api/auth/google/callback']);
+// Routes already CONFIRMED live-broken get P0 — everything else generated
+// here is a passing regression guard, which is P1 at most, per the review
+// correction: P0 is reserved for confirmed-open defects and release-blocking
+// business flows, not generic "this correctly 401s" checks.
+// POST /api/nodes/test-nodes (DEF-001) and GET /api/auth/google/callback
+// (DEF-002) are now BOTH fixed — removed from this set. test-nodes is gone
+// from route-matrix.csv entirely (route deleted); google/callback no longer
+// needs a defect callout here (its real, correct behavior for a no-param
+// call is a 302 redirect, covered by its own dedicated test in
+// security-regression.test.js, not this generic P0/P2 auth-matrix row).
+const CONFIRMED_OPEN_DEFECT = new Set([]);
 
 let out = [];
 let n = 1;

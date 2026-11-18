@@ -444,6 +444,13 @@ router.post('/2fa/login-verify', async (req: Request, res: Response) => {
   }
 });
 
+// DEF-002: this used to gate the mock page on !clientId alone — meaning a
+// production deploy that simply forgot to set GOOGLE_CLIENT_ID would fail
+// OPEN into the mock consent page instead of failing closed. Mock auth now
+// requires an explicit, deliberate opt-in on top of that, never GOOGLE_CLIENT_ID's
+// absence alone.
+const mockAuthEnabled = process.env.NODE_ENV === 'development' && process.env.ENABLE_MOCK_AUTH === 'true';
+
 router.get('/google', (req: Request, res: Response) => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   let backendBase = process.env.BACKEND_URL || `${req.protocol}://${req.get('host')}`;
@@ -452,8 +459,13 @@ router.get('/google', (req: Request, res: Response) => {
   }
   const redirectUri = `${backendBase}/api/auth/google/callback`;
   console.log(`[Google OAuth] Redirect URI sent to Google: ${redirectUri}`);
-  
-  if (!clientId) {
+
+  if (!clientId && !mockAuthEnabled) {
+    res.status(503).json({ message: 'Google sign-in is not configured on this server' });
+    return;
+  }
+
+  if (!clientId && mockAuthEnabled) {
     // Render the simulated developer OAuth consent page
     res.send(`
 <!DOCTYPE html>
@@ -566,10 +578,10 @@ router.get('/google/callback', async (req: Request, res: Response) => {
     let email = '';
     let name = '';
 
-    if (code === 'mock_code_demo') {
+    if (code === 'mock_code_demo' && mockAuthEnabled) {
       email = 'demo@example.com';
       name = 'Demo Operator';
-    } else if (code === 'mock_code_new') {
+    } else if (code === 'mock_code_new' && mockAuthEnabled) {
       const rand = Math.floor(1000 + Math.random() * 9000);
       email = `google.user.${rand}@example.com`;
       name = `Google User ${rand}`;

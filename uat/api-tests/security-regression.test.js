@@ -30,11 +30,19 @@ const PUBLIC_BY_DESIGN = new Set(['GET /api/plans', 'GET /api/tools']);
 // below (they can't carry a JWT) — but they get their own dedicated,
 // failing-until-fixed signature checks further down, not a free pass.
 const SKIP_FILES = new Set(['webhooks.ts', 'inbox-webhooks.ts', 'stripe-webhook.ts']);
-// GET /auth/google/callback was WRONGLY in this list — it has no Bearer
-// token, but it DOES have a real vulnerability (DEF-002) that needs its own
-// dedicated, failing-until-fixed assertion below. Removed from the skip list.
+// GET /auth/google/callback was WRONGLY in the exclusion list originally —
+// it has no Bearer token, but it DID have a real vulnerability (DEF-002),
+// which got its own dedicated assertion below instead of a free pass. Now
+// that DEF-002 is fixed, it's back in SKIP_EXACT for a DIFFERENT, correct
+// reason: the GENERIC sweep calls every route with no params at all, and
+// this route's real, intended behavior for a codeless call is a 302
+// redirect (?error=oauth_no_code) — never a 401 — regardless of DEF-002.
+// That's not a defect, so it gets its own dedicated redirect assertion
+// below instead of being forced through a 401 check it was never going to
+// pass.
 const SKIP_EXACT = new Set([
   'POST /api/auth/register', 'POST /api/auth/login', 'POST /api/auth/2fa/login-verify',
+  'GET /api/auth/google/callback',
   'GET /api/auth/google', 'GET /api/auth/verify-email',
   'POST /api/auth/resend-verification',
 ]);
@@ -136,6 +144,12 @@ describe('Security regression — DEF-002 OAuth mock bypass', () => {
     const gotToken = /token=/.test(loc);
     results.push({ key: 'GET /api/auth/google/callback?code=mock_code_demo', case: 'oauth-bypass', status: res.status, gotToken });
     expect(gotToken).toBe(false);
+  });
+
+  test('(dedicated, correct assertion) GET /api/auth/google/callback with NO code param redirects with ?error=oauth_no_code — a 302, never a 401, by design', async () => {
+    const res = await request(BASE).get('/api/auth/google/callback').redirects(0);
+    expect(res.status).toBe(302);
+    expect(res.headers.location || '').toMatch(/error=oauth_no_code/);
   });
 });
 

@@ -17,10 +17,10 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 | Inbox | 0 | 2 | 0 | 0 | 2 |
 | Leads | 2 | 4 | 2 | 0 | 8 |
 | Playbooks | 0 | 0 | 1 | 0 | 1 |
-| Security regression | 7 | 217 | 30 | 0 | 254 |
+| Security regression | 6 | 217 | 31 | 0 | 254 |
 | Tools | 0 | 3 | 1 | 0 | 4 |
 | Workflows | 1 | 5 | 1 | 0 | 7 |
-| **TOTAL** | **28** | **245** | **41** | **0** | **314** |
+| **TOTAL** | **27** | **245** | **42** | **0** | **314** |
 
 ## All cases, grouped by module
 
@@ -461,12 +461,12 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-011** [P0 / Security/Auth] — GET /api/auth/google/callback should require auth — currently has no auth check in source
+**AUTH-011** [P2 / Security/Auth] — GET /api/auth/google/callback should require auth — currently has no auth check in source
 - Role: None (anonymous)
 - Preconditions: Source: auth.ts. Verify whether this exact resolved path is shadowed by an earlier-mounted authenticated router (confirmed true for GET /api/dashboard/metrics — see DEF-005, downgraded to Low/dead-code)
 - Steps: Call GET /api/auth/google/callback with no Authorization header
 - Test data: n/a
-- Expected: 401 expected; CONFIRMED live (Phase 3) that it's actually 200 — this is DEF-001, open and live
+- Expected: 401 expected unless confirmed shadowed/unreachable (dead code) or confirmed intentionally public — see DASH-002 for the one case already resolved this way
 
 **AUTH-012** [P1 / Security/Auth] — [Regression guard] GET /api/auth/sessions with NO Authorization header
 - Role: None (anonymous)
