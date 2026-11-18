@@ -179,20 +179,17 @@ describe('Security regression — DEF-004 unsigned webhooks', () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
   });
 
-  test('DEF-012: POST /api/webhooks/stripe accepts an unsigned payload because the LOCAL .env STRIPE_WEBHOOK_SECRET is a literal placeholder (whsec_REPLACE...), which the handler explicitly treats as "not configured" and skips verification entirely', async () => {
+  test('DEF-012 FIXED: POST /api/webhooks/stripe now rejects an unsigned payload while the LOCAL .env STRIPE_WEBHOOK_SECRET is still a literal placeholder (whsec_REPLACE...) — fails closed instead of silently accepting', async () => {
     const res = await request(BASE)
       .post('/api/webhooks/stripe')
       .set('Content-Type', 'application/json')
       .send(Buffer.from(JSON.stringify({ type: 'uat-probe' })));
     results.push({ key: 'POST /api/webhooks/stripe', case: 'unsigned-webhook-placeholder-secret', status: res.status });
-    // This is NOT the "verification is broken" case the other four are —
-    // stripe-webhook.ts DOES call stripe.webhooks.constructEvent correctly
-    // when a real secret is present. The defect is the silent accept-all
-    // fallback when the secret looks unconfigured (`startsWith('whsec_REPLACE')`)
-    // — if that placeholder ever ships to a real deploy, anyone can POST a
-    // forged payment_intent.succeeded and grant themselves free credits via
-    // handleTopUpSucceeded(). Asserting the actual (vulnerable-in-this-config)
-    // behavior so this test tracks the real risk instead of silently passing.
-    expect(res.status).toBe(200);
+    // The accept-all fallback for a missing/placeholder secret has been
+    // removed from stripe-webhook.ts — a forged payment_intent.succeeded
+    // can no longer be used to grant free credits via handleTopUpSucceeded()
+    // just because STRIPE_WEBHOOK_SECRET hasn't been provisioned yet.
+    expect(res.status).toBe(503);
+    expect(res.body.error).toBe('Webhook not configured');
   });
 });

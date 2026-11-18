@@ -2155,12 +2155,12 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 - Test data: clientId=<any UUID>
 - Expected: Confirmed accepted live; exact write behavior (does it create a real InboxMessage visible to that tenant?) is tracked separately as INBOX-002 — unconfirmed, needs a real clientId to check against
 
-**SEC-015** [P0 / Security] — DEF-012 (NEW, CRITICAL — billing-integrity risk): Stripe webhook accepts unsigned payloads because the configured secret is a literal placeholder
+**SEC-015** [P0 / Security] — DEF-012 FIXED: Stripe webhook now rejects unsigned payloads when the configured secret is still a literal placeholder (fail closed)
 - Role: anonymous
-- Preconditions: STRIPE_WEBHOOK_SECRET in .env is 'whsec_REPLACE...'
+- Preconditions: STRIPE_WEBHOOK_SECRET in .env is 'whsec_REPLACE...' (a real secret still needs to be provisioned for production — see operational checklist)
 - Steps: POST /api/webhooks/stripe with an unsigned arbitrary body
 - Test data: {"type":"payment_intent.succeeded"}
-- Expected: CONFIRMED live: 200, accepted. stripe-webhook.ts's real signature-verification code path is correct when a real secret is configured — the risk is the explicit "looks like a placeholder, skip verification" fallback, which would let anyone forge a payment_intent.succeeded event and grant themselves free credits via handleTopUpSucceeded() if this placeholder ever ships to a real deploy
+- Expected: FIXED and verified: 503 'Webhook not configured' — the placeholder-skip fallback was removed entirely; a real secret is now required before any webhook is processed at all
 
 **SEC-016** [P2 / Security] — Full audit — every demo/test auto-create code path in the codebase
 - Role: n/a

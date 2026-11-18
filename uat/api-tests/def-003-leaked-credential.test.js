@@ -18,8 +18,10 @@ describe('DEF-003: leaked Redis credential', () => {
       .split('\n')
       .filter(Boolean);
 
+    const SELF = path.relative(REPO_ROOT, __filename).replace(/\\/g, '/');
     const offenders = [];
     for (const relPath of tracked) {
+      if (relPath === SELF) continue; // this file legitimately contains the literal string to check for it
       const abs = path.join(REPO_ROOT, relPath);
       let content;
       try {

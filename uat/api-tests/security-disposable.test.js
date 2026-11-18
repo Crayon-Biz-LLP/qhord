@@ -134,7 +134,8 @@ describe('SEC (disposable DB only) — webhook signature verification', () => {
   // It also means DEF-004's original "accepts unsigned payloads" framing is
   // currently masked for these four providers specifically (they can't be
   // reached AT ALL without a JWT) — Stripe (mounted earlier, its own path)
-  // is NOT affected and remains independently exploitable (DEF-012).
+  // is NOT affected by DEF-020, and DEF-012 (the placeholder-secret
+  // fallback) is now fixed separately — see the dedicated test below.
   test('DEF-020: POST /api/webhooks/apollo — real provider traffic 401s before ever reaching the handler (no JWT = never processed)', async () => {
     const res = await request(BASE).post('/api/webhooks/apollo').send({ event: 'fake', data: {} });
     expect(res.status).toBe(401);
@@ -163,12 +164,12 @@ describe('SEC (disposable DB only) — webhook signature verification', () => {
     expect(res.status).toBe(401);
   });
 
-  test('SEC-015 / DEF-012 (confirmed again): POST /api/webhooks/stripe accepts an unsigned payload — mounted BEFORE the DEF-020 mount-order bug, so this one really is reachable, and really is unprotected', async () => {
+  test('SEC-015 / DEF-012 FIXED: POST /api/webhooks/stripe now REJECTS an unsigned payload while the secret is still a placeholder (fail closed)', async () => {
     const res = await request(BASE)
       .post('/api/webhooks/stripe')
       .set('Content-Type', 'application/json')
       .send(Buffer.from(JSON.stringify({ type: 'fake.event' })));
-    expect(res.status).toBe(200); // documents the actual (risky) behavior — whsec_REPLACE placeholder fallback
-    expect(res.body.warning).toBe('webhook_secret_not_configured');
+    expect(res.status).toBe(503);
+    expect(res.body.error).toBe('Webhook not configured');
   });
 });

@@ -10,9 +10,13 @@ router.post('/', async (req: Request, res: Response) => {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
   if (!webhookSecret || webhookSecret.startsWith('whsec_REPLACE')) {
-    // Webhook secret not configured — accept but log
-    console.warn('Stripe webhook secret not configured. Skipping signature verification.');
-    res.json({ received: true, warning: 'webhook_secret_not_configured' });
+    // DEF-012: this used to accept the payload unverified when the secret
+    // was missing/still a placeholder — anyone could forge a
+    // payment_intent.succeeded event and grant themselves free credits via
+    // handleTopUpSucceeded(). Fail closed instead: reject until a real
+    // secret is configured.
+    console.error('Stripe webhook secret is missing or still a placeholder — rejecting (fail closed).');
+    res.status(503).json({ error: 'Webhook not configured' });
     return;
   }
 
