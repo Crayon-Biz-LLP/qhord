@@ -328,61 +328,62 @@ describe('IDOR — Billing/Subscription', () => {
 
 // ── Tools/connections — DEF-017: multiple unscoped :id / :clientId routes ──
 describe('IDOR — Tools/connections', () => {
-  test('DEF-017a (new, Medium): GET /api/tools/accounts/:clientId — B CAN list A\'s connected tool accounts (metadata) just by URL param', async () => {
+  test('DEF-017a FIXED: GET /api/tools/accounts/:clientId — B is now blocked from A\'s clientId', async () => {
     const res = await request(BASE).get(`/api/tools/accounts/${clientA.id}`).set('Authorization', `Bearer ${tokenFor(opB)}`);
+    expect(res.status).toBe(404);
+  });
+
+  test('(positive control) operator A can still list their own tool accounts', async () => {
+    const res = await request(BASE).get(`/api/tools/accounts/${clientA.id}`).set('Authorization', `Bearer ${tokenFor(opA)}`);
     expect(res.status).toBe(200);
     expect(res.body.accounts.some((a) => a.id === toolAccountA_garbage.id)).toBe(true);
   });
 
-  test('DEF-017b (new, Critical, probed WITHOUT a network call): GET /api/tools/apollo/mailboxes?accountId=<A\'s> — B\'s request reaches A\'s account and attempts decrypt() (ownership would 404 first)', async () => {
+  test('DEF-017g FIXED: GET /api/tools/apollo/status?clientAccountId=<A\'s> — B is blocked before validateConnection() ever runs', async () => {
+    const res = await request(BASE).get(`/api/tools/apollo/status?clientAccountId=${toolAccountA_garbage.id}`).set('Authorization', `Bearer ${tokenFor(opB)}`);
+    expect(res.status).toBe(404);
+  });
+
+  test('DEF-017b FIXED: GET /api/tools/apollo/mailboxes?accountId=<A\'s> — B is now blocked, never reaches decrypt()', async () => {
     const res = await request(BASE).get(`/api/tools/apollo/mailboxes?accountId=${toolAccountA_corrupt.id}`).set('Authorization', `Bearer ${tokenFor(opB)}`);
-    // toolAccountA_corrupt's key is deliberately non-decryptable, so decrypt()
-    // throws BEFORE ApolloService is ever constructed — zero network calls.
-    // An ownership-scoped route would 404 ("account not found for this
-    // operator") before even reaching decrypt(); this one 500s instead,
-    // proving it found and tried to use A's account.
-    expect(res.status).not.toBe(404);
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(404); // ownership check now runs before decrypt() is ever attempted
   });
 
-  test('DEF-017b2 (new, Critical, same probe, same account reused — tool_name is irrelevant to which route you hit): GET /api/tools/smartlead/mailboxes?accountId=<A\'s> — same bypass, same zero-network-call proof', async () => {
+  test('DEF-017b2 FIXED: GET /api/tools/smartlead/mailboxes?accountId=<A\'s> — same fix, same result', async () => {
     const res = await request(BASE).get(`/api/tools/smartlead/mailboxes?accountId=${toolAccountA_corrupt.id}`).set('Authorization', `Bearer ${tokenFor(opB)}`);
-    expect(res.status).not.toBe(404);
-    expect(res.status).toBe(500);
+    expect(res.status).toBe(404);
   });
 
-  test('DEF-017c (new, High, probed WITHOUT a network call): POST /api/tools/accounts/:id/test — B CAN trigger a connection test against A\'s tool account', async () => {
+  test('DEF-017c FIXED: POST /api/tools/accounts/:id/test — B is now blocked from A\'s tool account', async () => {
     const res = await request(BASE).post(`/api/tools/accounts/${toolAccountA_garbage.id}/test`).set('Authorization', `Bearer ${tokenFor(opB)}`);
-    // tool_name 'uat_fake_tool' is unrecognized by validateToolKey() -> local-only
-    // default branch (checks the key string is non-empty) -> always "success", no network.
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-  });
-
-  test('DEF-017d (new, High): PATCH /api/tools/accounts/:id/config — B CAN overwrite A\'s tool account config (real write)', async () => {
-    const res = await request(BASE).patch(`/api/tools/accounts/${toolAccountA_garbage.id}/config`).set('Authorization', `Bearer ${tokenFor(opB)}`).send({ config: { hijacked: true } });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
     const fresh = await prisma.clientToolAccount.findUnique({ where: { id: toolAccountA_garbage.id } });
-    expect(fresh.config_json).toEqual({ hijacked: true });
+    expect(fresh.status).not.toBe('invalid'); // B's call did not even touch A's row's status
   });
 
-  test('DEF-017e (new, High): POST /api/tools/accounts — B CAN attach a brand-new tool account to A\'s client (clientId never checked against caller)', async () => {
+  test('DEF-017d FIXED: PATCH /api/tools/accounts/:id/config — B can no longer overwrite A\'s tool account config', async () => {
+    const res = await request(BASE).patch(`/api/tools/accounts/${toolAccountA_garbage.id}/config`).set('Authorization', `Bearer ${tokenFor(opB)}`).send({ config: { hijacked: true } });
+    expect(res.status).toBe(404);
+    const fresh = await prisma.clientToolAccount.findUnique({ where: { id: toolAccountA_garbage.id } });
+    expect(fresh.config_json).not.toEqual({ hijacked: true });
+  });
+
+  test('DEF-017e FIXED: POST /api/tools/accounts — B can no longer attach a tool account to A\'s client', async () => {
     const res = await request(BASE).post('/api/tools/accounts').set('Authorization', `Bearer ${tokenFor(opB)}`).send({ clientId: clientA.id, toolName: 'uat_fake_tool_2', accountLabel: 'B-planted account', apiKey: 'fake-nonempty-key' });
-    expect(res.status).toBe(201);
-    expect(res.body.account.client_id).toBe(clientA.id);
-    await prisma.clientToolAccount.delete({ where: { id: res.body.account.id } }); // our own planted row, clean up immediately
+    expect(res.status).toBe(404);
+    const planted = await prisma.clientToolAccount.findFirst({ where: { client_id: clientA.id, account_label: 'B-planted account' } });
+    expect(planted).toBeNull(); // nothing was created
   });
 
-  test('DEF-017f (new, High): DELETE /api/tools/accounts/:id — B CAN delete A\'s tool account', async () => {
-    // Use a disposable duplicate so earlier tests in this block that still
-    // reference toolAccountA_garbage.id aren't affected by delete ordering.
+  test('DEF-017f FIXED: DELETE /api/tools/accounts/:id — B can no longer delete A\'s tool account', async () => {
     const disposable = await prisma.clientToolAccount.create({
       data: { client_id: clientA.id, tool_name: 'uat_fake_tool', account_label: 'disposable for delete probe', api_key_encrypted: encrypt('fake-key-value'), status: 'connected', created_by_operator_id: opA.id },
     });
     const res = await request(BASE).delete(`/api/tools/accounts/${disposable.id}`).set('Authorization', `Bearer ${tokenFor(opB)}`);
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(404);
     const stillThere = await prisma.clientToolAccount.findUnique({ where: { id: disposable.id } });
-    expect(stillThere).toBeNull(); // really deleted
+    expect(stillThere).not.toBeNull(); // still there — B's delete did not go through
+    await prisma.clientToolAccount.delete({ where: { id: disposable.id } }); // our own fixture, clean it up
   });
 });
 
