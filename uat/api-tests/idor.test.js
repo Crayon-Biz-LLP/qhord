@@ -293,8 +293,12 @@ describe('IDOR — Unified Inbox (threads)', () => {
 // ── Playbooks (shared catalog by design — flagging write access, not an IDOR) ─
 describe('IDOR — Playbooks', () => {
   let createdId;
-  test('DEF-018 (new, Low): POST /api/playbooks — any authenticated operator can write to the GLOBAL shared catalog (no admin/role gate)', async () => {
+  test('DEF-018 FIXED: POST /api/playbooks — a non-admin operator is now blocked from writing to the GLOBAL shared catalog', async () => {
     const res = await request(BASE).post('/api/playbooks').set('Authorization', `Bearer ${tokenFor(opB)}`).send({ name: 'UAT probe playbook', difficulty: 'Easy', description: 'uat', category: 'UAT' });
+    expect(res.status).toBe(403);
+  });
+  test('(positive control) an admin CAN still post to the catalog', async () => {
+    const res = await request(BASE).post('/api/playbooks').set('Authorization', `Bearer ${tokenFor(opAdmin, 'admin')}`).send({ name: 'UAT probe playbook (admin)', difficulty: 'Easy', description: 'uat', category: 'UAT' });
     expect(res.status).toBe(201);
     createdId = res.body.playbook.id;
   });

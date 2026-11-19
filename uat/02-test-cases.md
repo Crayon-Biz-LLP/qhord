@@ -382,12 +382,12 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 
 ### Playbooks
 
-**PLAY-001** [P2 / Functional] — GET/POST /playbooks happy path
-- Role: operator
+**PLAY-001** [P2 / Functional] — GET /playbooks (any operator) + POST /playbooks (admin only, per DEF-018 fix) happy path
+- Role: operator for GET, admin for POST
 - Preconditions: none
-- Steps: List playbooks, create one
+- Steps: List playbooks as any operator; create one as admin
 - Test data: playbook fields
-- Expected: 200 list includes the 3 seeded rows; create persists correctly
+- Expected: GET 200, list includes the seeded rows; POST as admin persists correctly; POST as non-admin operator now 403s
 
 ### Security regression
 

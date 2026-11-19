@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
-import { requireAuth } from '../middleware/auth';
+import { requireAuth, requireRole } from '../middleware/auth';
 
 const router = Router();
 router.use(requireAuth);
@@ -17,7 +17,9 @@ router.get('/', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/', async (req: Request, res: Response) => {
+// DEF-018: this had no admin/role gate at all — any authenticated
+// operator could write to the global, shared playbook catalog.
+router.post('/', requireRole(['admin']), async (req: Request, res: Response) => {
   try {
     const { name, difficulty, description, rating, imports, confidence, deploy_time, credits, category, reply_rate } = req.body;
     if (!name || !difficulty || !description || !category) {
