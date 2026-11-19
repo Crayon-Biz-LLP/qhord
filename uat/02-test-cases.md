@@ -1532,530 +1532,530 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-164** [P1 / Security/Auth] — [Regression guard] GET /api/ai-sdr/metrics with NO Authorization header
-- Role: None (anonymous)
-- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
-- Steps: Call GET /api/ai-sdr/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
-- Test data: n/a
-- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
-
-**AUTH-165** [P1 / Security/Auth] — [Regression guard] GET /api/ai-sdr/metrics with an EXPIRED or malformed JWT
-- Role: Expired/invalid token
-- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
-- Steps: Call GET /api/ai-sdr/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
-- Test data: n/a
-- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
-
-**AUTH-166** [P1 / Security/Auth] — [Regression guard] GET /api/ai-operator/metrics with NO Authorization header
-- Role: None (anonymous)
-- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
-- Steps: Call GET /api/ai-operator/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
-- Test data: n/a
-- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
-
-**AUTH-167** [P1 / Security/Auth] — [Regression guard] GET /api/ai-operator/metrics with an EXPIRED or malformed JWT
-- Role: Expired/invalid token
-- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
-- Steps: Call GET /api/ai-operator/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
-- Test data: n/a
-- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
-
-**AUTH-168** [P1 / Security/Auth] — [Regression guard] GET /api/ai-engine/metrics with NO Authorization header
-- Role: None (anonymous)
-- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
-- Steps: Call GET /api/ai-engine/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
-- Test data: n/a
-- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
-
-**AUTH-169** [P1 / Security/Auth] — [Regression guard] GET /api/ai-engine/metrics with an EXPIRED or malformed JWT
-- Role: Expired/invalid token
-- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
-- Steps: Call GET /api/ai-engine/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
-- Test data: n/a
-- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
-
-**AUTH-170** [P1 / Security/Auth] — [Regression guard] GET /api/dashboard/metrics with NO Authorization header
-- Role: None (anonymous)
-- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
-- Steps: Call GET /api/dashboard/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
-- Test data: n/a
-- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
-
-**AUTH-171** [P1 / Security/Auth] — [Regression guard] GET /api/dashboard/metrics with an EXPIRED or malformed JWT
-- Role: Expired/invalid token
-- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
-- Steps: Call GET /api/dashboard/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
-- Test data: n/a
-- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
-
-**AUTH-172** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/status with NO Authorization header
+**AUTH-164** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/status with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/subscription/status (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-173** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/status with an EXPIRED or malformed JWT
+**AUTH-165** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/status with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/subscription/status with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-174** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/credits with NO Authorization header
+**AUTH-166** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/credits with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/subscription/credits (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-175** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/credits with an EXPIRED or malformed JWT
+**AUTH-167** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/credits with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/subscription/credits with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-176** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/top-up with NO Authorization header
+**AUTH-168** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/top-up with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/subscription/top-up (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-177** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/top-up with an EXPIRED or malformed JWT
+**AUTH-169** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/top-up with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/subscription/top-up with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-178** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/tools with NO Authorization header
+**AUTH-170** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/tools with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/subscription/tools (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-179** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/tools with an EXPIRED or malformed JWT
+**AUTH-171** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/tools with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/subscription/tools with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-180** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/check-tool-access with NO Authorization header
+**AUTH-172** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/check-tool-access with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/subscription/check-tool-access (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-181** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/check-tool-access with an EXPIRED or malformed JWT
+**AUTH-173** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/check-tool-access with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/subscription/check-tool-access with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-182** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-history with NO Authorization header
+**AUTH-174** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-history with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/subscription/usage-history (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-183** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-history with an EXPIRED or malformed JWT
+**AUTH-175** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-history with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/subscription/usage-history with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-184** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-stats with NO Authorization header
+**AUTH-176** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-stats with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/subscription/usage-stats (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-185** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-stats with an EXPIRED or malformed JWT
+**AUTH-177** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/usage-stats with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/subscription/usage-stats with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-186** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/plans with NO Authorization header
+**AUTH-178** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/plans with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/subscription/plans (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-187** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/plans with an EXPIRED or malformed JWT
+**AUTH-179** [P1 / Security/Auth] — [Regression guard] GET /api/subscription/plans with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/subscription/plans with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-188** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/upgrade with NO Authorization header
+**AUTH-180** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/upgrade with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/subscription/upgrade (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-189** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/upgrade with an EXPIRED or malformed JWT
+**AUTH-181** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/upgrade with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/subscription/upgrade with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-190** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-payment-intent with NO Authorization header
+**AUTH-182** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-payment-intent with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/subscription/create-payment-intent (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-191** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-payment-intent with an EXPIRED or malformed JWT
+**AUTH-183** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-payment-intent with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/subscription/create-payment-intent with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-192** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/confirm-top-up with NO Authorization header
+**AUTH-184** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/confirm-top-up with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/subscription/confirm-top-up (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-193** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/confirm-top-up with an EXPIRED or malformed JWT
+**AUTH-185** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/confirm-top-up with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/subscription/confirm-top-up with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-194** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-checkout-session with NO Authorization header
+**AUTH-186** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-checkout-session with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/subscription/create-checkout-session (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-195** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-checkout-session with an EXPIRED or malformed JWT
+**AUTH-187** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/create-checkout-session with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/subscription/create-checkout-session with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-196** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/consume-credits with NO Authorization header
+**AUTH-188** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/consume-credits with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: subscription.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/subscription/consume-credits (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-197** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/consume-credits with an EXPIRED or malformed JWT
+**AUTH-189** [P1 / Security/Auth] — [Regression guard] POST /api/subscription/consume-credits with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: subscription.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/subscription/consume-credits with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-198** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/metrics with NO Authorization header
+**AUTH-190** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/metrics with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: command-center.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/command-center/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-199** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/metrics with an EXPIRED or malformed JWT
+**AUTH-191** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/metrics with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: command-center.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/command-center/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-200** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/priorities with NO Authorization header
+**AUTH-192** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/priorities with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: command-center.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/command-center/priorities (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-201** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/priorities with an EXPIRED or malformed JWT
+**AUTH-193** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/priorities with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: command-center.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/command-center/priorities with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-202** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/recommendations with NO Authorization header
+**AUTH-194** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/recommendations with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: command-center.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/command-center/recommendations (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-203** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/recommendations with an EXPIRED or malformed JWT
+**AUTH-195** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/recommendations with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: command-center.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/command-center/recommendations with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-204** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/live-activity with NO Authorization header
+**AUTH-196** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/live-activity with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: command-center.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/command-center/live-activity (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-205** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/live-activity with an EXPIRED or malformed JWT
+**AUTH-197** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/live-activity with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: command-center.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/command-center/live-activity with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-206** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/health-table with NO Authorization header
+**AUTH-198** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/health-table with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: command-center.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/command-center/health-table (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-207** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/health-table with an EXPIRED or malformed JWT
+**AUTH-199** [P1 / Security/Auth] — [Regression guard] GET /api/command-center/health-table with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: command-center.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/command-center/health-table with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-208** [P1 / Security/Auth] — [Regression guard] GET /api/settings with NO Authorization header
+**AUTH-200** [P1 / Security/Auth] — [Regression guard] GET /api/settings with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: settings.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/settings (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-209** [P1 / Security/Auth] — [Regression guard] GET /api/settings with an EXPIRED or malformed JWT
+**AUTH-201** [P1 / Security/Auth] — [Regression guard] GET /api/settings with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: settings.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/settings with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-210** [P1 / Security/Auth] — [Regression guard] PUT /api/settings with NO Authorization header
+**AUTH-202** [P1 / Security/Auth] — [Regression guard] PUT /api/settings with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: settings.ts. Should be rejected before reaching any handler logic
 - Steps: Call PUT /api/settings (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-211** [P1 / Security/Auth] — [Regression guard] PUT /api/settings with an EXPIRED or malformed JWT
+**AUTH-203** [P1 / Security/Auth] — [Regression guard] PUT /api/settings with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: settings.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call PUT /api/settings with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-212** [P1 / Security/Auth] — [Regression guard] GET /api/leads with NO Authorization header
+**AUTH-204** [P1 / Security/Auth] — [Regression guard] GET /api/leads with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: leads.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/leads (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-213** [P1 / Security/Auth] — [Regression guard] GET /api/leads with an EXPIRED or malformed JWT
+**AUTH-205** [P1 / Security/Auth] — [Regression guard] GET /api/leads with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: leads.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/leads with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-214** [P2 / Security/Auth] — GET /api/dashboard/metrics should require auth — currently has no auth check in source
+**AUTH-206** [P2 / Security/Auth] — GET /api/dashboard/metrics should require auth — currently has no auth check in source
 - Role: None (anonymous)
 - Preconditions: Source: dashboard.ts. Verify whether this exact resolved path is shadowed by an earlier-mounted authenticated router (confirmed true for GET /api/dashboard/metrics — see DEF-005, downgraded to Low/dead-code)
 - Steps: Call GET /api/dashboard/metrics with no Authorization header
 - Test data: n/a
 - Expected: 401 expected unless confirmed shadowed/unreachable (dead code) or confirmed intentionally public — see DASH-002 for the one case already resolved this way
 
-**AUTH-215** [P1 / Security/Auth] — [Regression guard] GET /api/analytics/summary with NO Authorization header
+**AUTH-207** [P1 / Security/Auth] — [Regression guard] GET /api/analytics/summary with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: analytics.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/analytics/summary (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-216** [P1 / Security/Auth] — [Regression guard] GET /api/analytics/summary with an EXPIRED or malformed JWT
+**AUTH-208** [P1 / Security/Auth] — [Regression guard] GET /api/analytics/summary with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: analytics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/analytics/summary with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-217** [P1 / Security/Auth] — [Regression guard] GET /api/playbooks with NO Authorization header
+**AUTH-209** [P1 / Security/Auth] — [Regression guard] GET /api/playbooks with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: playbooks.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/playbooks (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-218** [P1 / Security/Auth] — [Regression guard] GET /api/playbooks with an EXPIRED or malformed JWT
+**AUTH-210** [P1 / Security/Auth] — [Regression guard] GET /api/playbooks with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: playbooks.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/playbooks with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-219** [P1 / Security/Auth] — [Regression guard] POST /api/playbooks with NO Authorization header
+**AUTH-211** [P1 / Security/Auth] — [Regression guard] POST /api/playbooks with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: playbooks.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/playbooks (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-220** [P1 / Security/Auth] — [Regression guard] POST /api/playbooks with an EXPIRED or malformed JWT
+**AUTH-212** [P1 / Security/Auth] — [Regression guard] POST /api/playbooks with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: playbooks.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/playbooks with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-221** [P1 / Security/Auth] — [Regression guard] GET /api/deals with NO Authorization header
+**AUTH-213** [P1 / Security/Auth] — [Regression guard] GET /api/deals with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: deals.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/deals (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-222** [P1 / Security/Auth] — [Regression guard] GET /api/deals with an EXPIRED or malformed JWT
+**AUTH-214** [P1 / Security/Auth] — [Regression guard] GET /api/deals with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: deals.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/deals with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-223** [P1 / Security/Auth] — [Regression guard] POST /api/deals with NO Authorization header
+**AUTH-215** [P1 / Security/Auth] — [Regression guard] POST /api/deals with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: deals.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/deals (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-224** [P1 / Security/Auth] — [Regression guard] POST /api/deals with an EXPIRED or malformed JWT
+**AUTH-216** [P1 / Security/Auth] — [Regression guard] POST /api/deals with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: deals.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/deals with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-225** [P1 / Security/Auth] — [Regression guard] PUT /api/deals/:id with NO Authorization header
+**AUTH-217** [P1 / Security/Auth] — [Regression guard] PUT /api/deals/:id with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: deals.ts. Should be rejected before reaching any handler logic
 - Steps: Call PUT /api/deals/:id (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-226** [P1 / Security/Auth] — [Regression guard] PUT /api/deals/:id with an EXPIRED or malformed JWT
+**AUTH-218** [P1 / Security/Auth] — [Regression guard] PUT /api/deals/:id with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: deals.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call PUT /api/deals/:id with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-227** [P2 / Security/IDOR] — [Designed, not yet executed] PUT /api/deals/:id called with ANOTHER operator's token against operator A's resource id (IDOR check)
+**AUTH-219** [P2 / Security/IDOR] — [Designed, not yet executed] PUT /api/deals/:id called with ANOTHER operator's token against operator A's resource id (IDOR check)
 - Role: operator (tenant B)
 - Preconditions: Source: deals.ts. Two real operators (A, B), each with their own client; A owns the resource under test
 - Steps: As operator B, call PUT /api/deals/:id substituting operator A's real resource id in the path
 - Test data: Operator A's real id for the relevant path param
 - Expected: 404 (preferred) or 403 expected — NOT yet executed; real fixtures only built for Campaign/Workflow/Client this pass (see 03-manual-checklist.md)
 
-**AUTH-228** [P1 / Security/Auth] — [Regression guard] GET /api/owners with NO Authorization header
+**AUTH-220** [P1 / Security/Auth] — [Regression guard] GET /api/owners with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: owners.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/owners (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-229** [P1 / Security/Auth] — [Regression guard] GET /api/owners with an EXPIRED or malformed JWT
+**AUTH-221** [P1 / Security/Auth] — [Regression guard] GET /api/owners with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: owners.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/owners with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-230** [P1 / Security/Auth] — [Regression guard] POST /api/owners with NO Authorization header
+**AUTH-222** [P1 / Security/Auth] — [Regression guard] POST /api/owners with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: owners.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/owners (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-231** [P1 / Security/Auth] — [Regression guard] POST /api/owners with an EXPIRED or malformed JWT
+**AUTH-223** [P1 / Security/Auth] — [Regression guard] POST /api/owners with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: owners.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/owners with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-232** [P1 / Security/Auth] — [Regression guard] GET /api/inbox with NO Authorization header
+**AUTH-224** [P1 / Security/Auth] — [Regression guard] GET /api/inbox with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: inbox.ts. Should be rejected before reaching any handler logic
 - Steps: Call GET /api/inbox (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-233** [P1 / Security/Auth] — [Regression guard] GET /api/inbox with an EXPIRED or malformed JWT
+**AUTH-225** [P1 / Security/Auth] — [Regression guard] GET /api/inbox with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: inbox.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call GET /api/inbox with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-234** [P1 / Security/Auth] — [Regression guard] POST /api/inbox with NO Authorization header
+**AUTH-226** [P1 / Security/Auth] — [Regression guard] POST /api/inbox with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: inbox.ts. Should be rejected before reaching any handler logic
 - Steps: Call POST /api/inbox (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-235** [P1 / Security/Auth] — [Regression guard] POST /api/inbox with an EXPIRED or malformed JWT
+**AUTH-227** [P1 / Security/Auth] — [Regression guard] POST /api/inbox with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: inbox.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call POST /api/inbox with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-236** [P1 / Security/Auth] — [Regression guard] PUT /api/inbox/:id/read with NO Authorization header
+**AUTH-228** [P1 / Security/Auth] — [Regression guard] PUT /api/inbox/:id/read with NO Authorization header
 - Role: None (anonymous)
 - Preconditions: Source: inbox.ts. Should be rejected before reaching any handler logic
 - Steps: Call PUT /api/inbox/:id/read (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
 - Test data: n/a
 - Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
 
-**AUTH-237** [P1 / Security/Auth] — [Regression guard] PUT /api/inbox/:id/read with an EXPIRED or malformed JWT
+**AUTH-229** [P1 / Security/Auth] — [Regression guard] PUT /api/inbox/:id/read with an EXPIRED or malformed JWT
 - Role: Expired/invalid token
 - Preconditions: Source: inbox.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
 - Steps: Call PUT /api/inbox/:id/read with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
 - Test data: n/a
 - Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
-**AUTH-238** [P2 / Security/IDOR] — [Designed, not yet executed] PUT /api/inbox/:id/read called with ANOTHER operator's token against operator A's resource id (IDOR check)
+**AUTH-230** [P2 / Security/IDOR] — [Designed, not yet executed] PUT /api/inbox/:id/read called with ANOTHER operator's token against operator A's resource id (IDOR check)
 - Role: operator (tenant B)
 - Preconditions: Source: inbox.ts. Two real operators (A, B), each with their own client; A owns the resource under test
 - Steps: As operator B, call PUT /api/inbox/:id/read substituting operator A's real resource id in the path
 - Test data: Operator A's real id for the relevant path param
 - Expected: 404 (preferred) or 403 expected — NOT yet executed; real fixtures only built for Campaign/Workflow/Client this pass (see 03-manual-checklist.md)
+
+**AUTH-231** [P1 / Security/Auth] — [Regression guard] GET /api/ai-sdr/metrics with NO Authorization header
+- Role: None (anonymous)
+- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
+- Steps: Call GET /api/ai-sdr/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
+- Test data: n/a
+- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
+
+**AUTH-232** [P1 / Security/Auth] — [Regression guard] GET /api/ai-sdr/metrics with an EXPIRED or malformed JWT
+- Role: Expired/invalid token
+- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
+- Steps: Call GET /api/ai-sdr/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
+- Test data: n/a
+- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
+
+**AUTH-233** [P1 / Security/Auth] — [Regression guard] GET /api/ai-operator/metrics with NO Authorization header
+- Role: None (anonymous)
+- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
+- Steps: Call GET /api/ai-operator/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
+- Test data: n/a
+- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
+
+**AUTH-234** [P1 / Security/Auth] — [Regression guard] GET /api/ai-operator/metrics with an EXPIRED or malformed JWT
+- Role: Expired/invalid token
+- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
+- Steps: Call GET /api/ai-operator/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
+- Test data: n/a
+- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
+
+**AUTH-235** [P1 / Security/Auth] — [Regression guard] GET /api/ai-engine/metrics with NO Authorization header
+- Role: None (anonymous)
+- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
+- Steps: Call GET /api/ai-engine/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
+- Test data: n/a
+- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
+
+**AUTH-236** [P1 / Security/Auth] — [Regression guard] GET /api/ai-engine/metrics with an EXPIRED or malformed JWT
+- Role: Expired/invalid token
+- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
+- Steps: Call GET /api/ai-engine/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
+- Test data: n/a
+- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
+
+**AUTH-237** [P1 / Security/Auth] — [Regression guard] GET /api/dashboard/metrics with NO Authorization header
+- Role: None (anonymous)
+- Preconditions: Source: ai-metrics.ts. Should be rejected before reaching any handler logic
+- Steps: Call GET /api/dashboard/metrics (any required path params filled with a syntactically valid but arbitrary id) with no Authorization header
+- Test data: n/a
+- Expected: 401 Unauthorized, no data leaked in the error body. CONFIRMED passing (Phase 3 live run, 303/303).
+
+**AUTH-238** [P1 / Security/Auth] — [Regression guard] GET /api/dashboard/metrics with an EXPIRED or malformed JWT
+- Role: Expired/invalid token
+- Preconditions: Source: ai-metrics.ts. JWT signed with the real JWT_SECRET but exp in the past, and separately a signature-tampered token
+- Steps: Call GET /api/dashboard/metrics with Authorization: Bearer <expired JWT>, then again with a signature-tampered JWT
+- Test data: n/a
+- Expected: 401 Unauthorized in both cases. CONFIRMED passing (Phase 3 live run).
 
 **SEC-001** [P1 / Security] — Password is bcrypt-hashed after POST /api/auth/register
 - Role: anonymous
@@ -2134,26 +2134,26 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 - Test data: code=mock_code_new
 - Expected: No 429 — same exploit path as SEC-006, just unthrottled
 
-**SEC-012** [P1 / Security] — DEF-004 (HIGH, confirmed live): unsigned webhook payload accepted (Apollo)
+**SEC-012** [P1 / Security] — DEF-004 FIXED: Apollo webhook now requires a shared-secret token in the URL path (no official signing scheme exists per Apollo’s public docs, checked before fixing)
 - Role: anonymous
 - Preconditions: none
-- Steps: POST /api/webhooks/apollo with an arbitrary JSON body and no signature header
+- Steps: POST /api/webhooks/apollo/:token with an arbitrary JSON body
 - Test data: {"event":"fake"}
-- Expected: CONFIRMED live (security-regression.test.js): accepted (status < 400) — currently low-impact since the handler logs-and-discards, but confirmed open
+- Expected: FIXED and verified: wrong/missing token -> 401; correct APOLLO_WEBHOOK_TOKEN -> 200. DEF-020 (the ai-metrics mount-order bug) fixed in the same commit, so this reaches the real check now instead of a blanket requireAuth 401
 
-**SEC-013** [P1 / Security] — DEF-004 continued: unsigned webhook accepted (Smartlead/HeyReach/Calendly)
+**SEC-013** [P1 / Security] — DEF-004 FIXED: Smartlead/HeyReach/Calendly now verify real signatures/tokens
 - Role: anonymous
 - Preconditions: none
-- Steps: Repeat SEC-012 for /api/webhooks/smartlead, /heyreach, /calendly
-- Test data: arbitrary JSON per provider
-- Expected: Same as SEC-012 for each — all confirmed accepted live
+- Steps: Repeat SEC-012-style probes for /api/webhooks/smartlead (real Standard-Webhooks HMAC, provider-documented), /heyreach (shared token, same as Apollo), /calendly (real Calendly-Webhook-Signature HMAC, provider-documented, CALENDLY_WEBHOOK_SECRET already provisioned)
+- Test data: arbitrary JSON per provider, plus a correctly-signed/tokened variant for each
+- Expected: FIXED and verified for all three: unsigned/wrong -> 401, correctly signed/tokened -> 200
 
-**SEC-014** [P1 / Security] — DEF-004 continued: unsigned inbox webhook accepted for an arbitrary clientId
+**SEC-014** [P1 / Security] — DEF-004 FIXED: inbox webhook’s x-webhook-secret check is now required, not optional
 - Role: anonymous
 - Preconditions: none
-- Steps: POST /api/webhooks/inbox/:clientId/:toolId with arbitrary body
+- Steps: POST /api/webhooks/inbox/:clientId/:toolId with arbitrary body, with and without the header
 - Test data: clientId=<any UUID>
-- Expected: Confirmed accepted live; exact write behavior (does it create a real InboxMessage visible to that tenant?) is tracked separately as INBOX-002 — unconfirmed, needs a real clientId to check against
+- Expected: FIXED and verified: no header or wrong secret -> 401; correct INBOX_WEBHOOK_SECRET -> reaches the handler (200, ignored since no real provider for the test toolId)
 
 **SEC-015** [P0 / Security] — DEF-012 FIXED: Stripe webhook now rejects unsigned payloads when the configured secret is still a literal placeholder (fail closed)
 - Role: anonymous

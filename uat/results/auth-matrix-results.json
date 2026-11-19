@@ -965,66 +965,6 @@
     "status": 401
   },
   {
-    "key": "GET /api/ai-sdr/metrics",
-    "case": "no-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-sdr/metrics",
-    "case": "expired-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-sdr/metrics",
-    "case": "tampered-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-operator/metrics",
-    "case": "no-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-operator/metrics",
-    "case": "expired-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-operator/metrics",
-    "case": "tampered-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-engine/metrics",
-    "case": "no-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-engine/metrics",
-    "case": "expired-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/ai-engine/metrics",
-    "case": "tampered-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/dashboard/metrics",
-    "case": "no-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/dashboard/metrics",
-    "case": "expired-token",
-    "status": 401
-  },
-  {
-    "key": "GET /api/dashboard/metrics",
-    "case": "tampered-token",
-    "status": 401
-  },
-  {
     "key": "GET /api/subscription/status",
     "case": "no-token",
     "status": 401
@@ -1506,6 +1446,66 @@
   },
   {
     "key": "PUT /api/inbox/:id/read",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-sdr/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-sdr/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-sdr/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-operator/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-operator/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-operator/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-engine/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-engine/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/ai-engine/metrics",
+    "case": "tampered-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/dashboard/metrics",
+    "case": "no-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/dashboard/metrics",
+    "case": "expired-token",
+    "status": 401
+  },
+  {
+    "key": "GET /api/dashboard/metrics",
     "case": "tampered-token",
     "status": 401
   }

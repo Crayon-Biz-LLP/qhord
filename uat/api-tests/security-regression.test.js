@@ -193,3 +193,51 @@ describe('Security regression — DEF-004 unsigned webhooks', () => {
     expect(res.body.error).toBe('Webhook not configured');
   });
 });
+
+// Explicit proof (asked for directly) that DEF-020's fix didn't just move
+// the problem around: routes that were ALWAYS supposed to require auth
+// still do, and still reach their REAL handler — not a blanket requireAuth
+// from ai-metrics.ts swallowing the request on the way there.
+describe('Security regression — DEF-020 real-handler reachability', () => {
+  const { prisma } = require('./db');
+  let op, token;
+
+  beforeAll(async () => {
+    const s = Date.now().toString(36);
+    op = await prisma.operator.create({ data: { email: `uat-def020-${s}@test.local`, password_hash: 'x', name: 'UAT DEF020', role: 'operator', email_verified: true } });
+    token = mintToken({ id: op.id, email: op.email, role: 'operator' });
+  });
+  afterAll(async () => {
+    await prisma.operator.delete({ where: { id: op.id } });
+    await prisma.$disconnect();
+  });
+
+  test('GET /api/dashboard/metrics (dashboard.ts, no longer shadowed by ai-metrics.ts) — now correctly requires auth and reaches its real handler without crashing', async () => {
+    const noToken = await request(BASE).get('/api/dashboard/metrics');
+    expect(noToken.status).toBe(401);
+
+    const withToken = await request(BASE).get('/api/dashboard/metrics').set('Authorization', `Bearer ${token}`);
+    expect(withToken.status).toBe(200);
+    expect(withToken.body.metrics).toHaveProperty('totalLeads'); // dashboard.ts's real shape — the field the frontend actually reads
+  });
+
+  test('GET /api/settings (registered AFTER the old ai-metrics mount position) — still requires auth, still reaches its real handler', async () => {
+    const noToken = await request(BASE).get('/api/settings');
+    expect(noToken.status).toBe(401);
+
+    const withToken = await request(BASE).get('/api/settings').set('Authorization', `Bearer ${token}`);
+    expect(withToken.status).toBe(200);
+    expect(withToken.body).toHaveProperty('settings'); // settings.ts's real response shape
+  });
+
+  test('GET /api/analytics/summary (registered AFTER the old ai-metrics mount position) — reaches its real handler, not swallowed', async () => {
+    const res = await request(BASE).get('/api/analytics/summary').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBeLessThan(500); // whatever analytics.ts's own logic decides — just confirms it was reached at all
+  });
+
+  test('GET /api/ai-sdr/metrics (ai-metrics.ts, its own unambiguous path, unaffected by the dashboard/metrics collision) — still reachable and still real', async () => {
+    const res = await request(BASE).get('/api/ai-sdr/metrics').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.metrics).toHaveProperty('emailsSent'); // ai-metrics.ts's real shape
+  });
+});

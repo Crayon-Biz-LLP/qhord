@@ -58,12 +58,9 @@ describe('SEC (disposable DB only) — password hashing on auto-create paths', (
 
   test('DEF-001 FIXED: POST /api/nodes/test-nodes no longer exists — route deleted entirely (zero frontend/backend callers)', async () => {
     const res = await request(BASE).post('/api/nodes/test-nodes').send({ prompt: 'uat probe', testNodes: ['parser'] });
-    // TEMPORARY: this is 401, not a clean 404, purely because of DEF-020
-    // (not yet fixed as of this commit) — any unmatched /api/* path gets
-    // intercepted by ai-metrics.ts's blanket requireAuth before Express
-    // ever gets to return a real 404. Tighten this to expect(404) in the
-    // same commit that lands the DEF-004+DEF-020 fix.
-    expect(res.status).toBe(401);
+    // Now a real, clean 404 — DEF-020 (the ai-metrics blanket-auth mount
+    // swallowing every unmatched /api/* path) is fixed in this same commit.
+    expect(res.status).toBe(404);
     const op = await prisma.operator.findFirst({ where: { email: 'node-test@example.com' } });
     expect(op).toBeNull(); // the plaintext-password auto-create path is gone, not just auth-gated — this is the real substance of DEF-001's fix
   });
@@ -102,66 +99,114 @@ describe('SEC (disposable DB only) — rate limiting', () => {
   });
 
   test('SEC-010/DEF-001 FIXED: POST /api/nodes/test-nodes rate-limit question is moot — the route is gone', async () => {
-    // Same TEMPORARY 401-not-404 caveat as the DEF-001 test above (DEF-020
-    // interaction) — tighten to 404 alongside that one.
-    let sawUnexpected = false;
+    let sawNon404 = false;
     for (let i = 0; i < 5; i++) {
       const res = await request(BASE).post('/api/nodes/test-nodes').send({ prompt: 'uat probe' });
-      if (res.status !== 401) sawUnexpected = true;
+      if (res.status !== 404) sawNon404 = true;
     }
-    expect(sawUnexpected).toBe(false); // every call rejected the same way — nothing left to rate-limit, no 200 ever
+    expect(sawNon404).toBe(false); // every call 404s — nothing left to rate-limit, no 200 ever
     const op = await prisma.operator.findFirst({ where: { email: 'node-test@example.com' } });
     expect(op).toBeNull();
   });
 });
 
 describe('SEC (disposable DB only) — webhook signature verification', () => {
-  // DEF-020 (new, found during this pass): index.ts mounts aiMetricsRoutes
-  // broadly at app.use('/api', aiMetricsRoutes) (line 90) with an
-  // unconditional router.use(requireAuth) inside it. Express routes that to
-  // EVERY /api/* request that reaches it, not just ai-metrics' own paths —
-  // so any route registered AFTER line 90 that was never meant to need auth
-  // (webhooks.ts, inbox-webhooks.ts) now gets intercepted and 401'd before
-  // it's ever reached, UNLESS it was registered earlier with its own exact
-  // prefix (stripe-webhook.ts at line 63, and auth.ts/node-status.ts before
-  // line 90, are unaffected). Confirmed live on both the real backend
-  // (port 4000) and this disposable one (port 4001) — same code, so this
-  // isn't disposable-DB-specific. Real Apollo/Smartlead/HeyReach/Calendly
-  // never send a platform Bearer JWT, so right now NONE of their webhooks
-  // can ever reach their handlers in the deployed app — this is the same
-  // root cause as DEF-005's dashboard/metrics shadowing, but far more
-  // severe: it's not dead code, it's silently broken inbound delivery.
-  // It also means DEF-004's original "accepts unsigned payloads" framing is
-  // currently masked for these four providers specifically (they can't be
-  // reached AT ALL without a JWT) — Stripe (mounted earlier, its own path)
-  // is NOT affected by DEF-020, and DEF-012 (the placeholder-secret
-  // fallback) is now fixed separately — see the dedicated test below.
-  test('DEF-020: POST /api/webhooks/apollo — real provider traffic 401s before ever reaching the handler (no JWT = never processed)', async () => {
-    const res = await request(BASE).post('/api/webhooks/apollo').send({ event: 'fake', data: {} });
-    expect(res.status).toBe(401);
-    expect(res.body.message).toMatch(/Authorization header/i);
+  const crypto = require('crypto');
+  const SMARTLEAD_SECRET = process.env.SMARTLEAD_WEBHOOK_SECRET || 'whsec_dGVzdC1zbWFydGxlYWQtc2VjcmV0LWZvci11YXQ=';
+  const CALENDLY_SECRET = process.env.CALENDLY_WEBHOOK_SECRET || 'g2jzIc6X61U6_wnDUzNKusM5qdaJTT3nVUiCV6JozcU';
+  const APOLLO_TOKEN = process.env.APOLLO_WEBHOOK_TOKEN || 'uat-apollo-test-token-DO-NOT-USE-IN-PROD';
+  const HEYREACH_TOKEN = process.env.HEYREACH_WEBHOOK_TOKEN || 'uat-heyreach-test-token-DO-NOT-USE-IN-PROD';
+  const INBOX_SECRET = process.env.INBOX_WEBHOOK_SECRET || 'uat-inbox-test-secret-DO-NOT-USE-IN-PROD';
+
+  function smartleadSignature(rawBody, id, timestamp) {
+    const secretBytes = Buffer.from(SMARTLEAD_SECRET.replace(/^whsec_/, ''), 'base64');
+    const signedContent = `${id}.${timestamp}.${rawBody}`;
+    return crypto.createHmac('sha256', secretBytes).update(signedContent).digest('base64');
+  }
+
+  function calendlySignatureHeader(rawBody, t) {
+    const sig = crypto.createHmac('sha256', CALENDLY_SECRET).update(`${t}.${rawBody}`).digest('hex');
+    return `t=${t},v1=${sig}`;
+  }
+
+  // DEF-020 is now fixed (ai-metrics' broad /api mount moved past the
+  // webhook mounts in index.ts) — these confirm real provider traffic
+  // reaches its actual handler/verification instead of a blanket 401.
+  test('DEF-020 FIXED: POST /api/webhooks/apollo/:token — reaches the real token check, not a blanket requireAuth 401', async () => {
+    const wrongToken = await request(BASE).post('/api/webhooks/apollo/wrong-token').send({ event: 'fake' });
+    expect(wrongToken.status).toBe(401);
+    expect(wrongToken.body.error).toBe('Invalid webhook token'); // NOT "Missing or invalid Authorization header"
+
+    const rightToken = await request(BASE).post(`/api/webhooks/apollo/${APOLLO_TOKEN}`).send({ event: 'fake' });
+    expect(rightToken.status).toBe(200);
   });
 
-  test('DEF-020: POST /api/webhooks/smartlead — same mount-order bug, same result', async () => {
-    const res = await request(BASE).post('/api/webhooks/smartlead').send({ event: 'fake' });
-    expect(res.status).toBe(401);
+  test('DEF-020 FIXED: POST /api/webhooks/heyreach/:token — same real token check', async () => {
+    const wrongToken = await request(BASE).post('/api/webhooks/heyreach/wrong-token').send({ event: 'fake' });
+    expect(wrongToken.status).toBe(401);
+    const rightToken = await request(BASE).post(`/api/webhooks/heyreach/${HEYREACH_TOKEN}`).send({ event: 'fake' });
+    expect(rightToken.status).toBe(200);
   });
 
-  test('DEF-020: POST /api/webhooks/heyreach — same mount-order bug, same result', async () => {
-    const res = await request(BASE).post('/api/webhooks/heyreach').send({ event: 'fake' });
-    expect(res.status).toBe(401);
+  test('DEF-004/DEF-020 FIXED: POST /api/webhooks/smartlead — rejects unsigned/wrong-signature, accepts a REAL valid Standard Webhooks signature', async () => {
+    const unsigned = await request(BASE).post('/api/webhooks/smartlead').send({ event_type: 'fake' });
+    expect(unsigned.status).toBe(401);
+
+    const rawBody = JSON.stringify({ event_type: 'email_replied', lead: { email: 'uat@test.local' } });
+    const id = 'msg_uat_test';
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    const signature = smartleadSignature(rawBody, id, timestamp);
+    const valid = await request(BASE)
+      .post('/api/webhooks/smartlead')
+      .set('Content-Type', 'application/json')
+      .set('webhook-id', id)
+      .set('webhook-timestamp', timestamp)
+      .set('webhook-signature', `v1,${signature}`)
+      .send(rawBody);
+    expect(valid.status).toBe(200);
+
+    const tampered = await request(BASE)
+      .post('/api/webhooks/smartlead')
+      .set('Content-Type', 'application/json')
+      .set('webhook-id', id)
+      .set('webhook-timestamp', timestamp)
+      .set('webhook-signature', `v1,${signature}`)
+      .send(rawBody.replace('email_replied', 'email_bounced')); // body changed, signature now stale
+    expect(tampered.status).toBe(401);
   });
 
-  test('DEF-020: POST /api/webhooks/calendly — same mount-order bug, same result', async () => {
-    const res = await request(BASE).post('/api/webhooks/calendly').send({ event: 'fake' });
-    expect(res.status).toBe(401);
+  test('DEF-004/DEF-020 FIXED: POST /api/webhooks/calendly — rejects unsigned/wrong-signature, accepts a REAL valid Calendly signature', async () => {
+    const unsigned = await request(BASE).post('/api/webhooks/calendly').send({ event: 'fake' });
+    expect(unsigned.status).toBe(401);
+
+    const rawBody = JSON.stringify({ event: 'invitee.created', payload: { invitee: { email: 'uat@test.local' } } });
+    const t = String(Math.floor(Date.now() / 1000));
+    const valid = await request(BASE)
+      .post('/api/webhooks/calendly')
+      .set('Content-Type', 'application/json')
+      .set('Calendly-Webhook-Signature', calendlySignatureHeader(rawBody, t))
+      .send(rawBody);
+    expect(valid.status).toBe(200);
+
+    const stale = await request(BASE)
+      .post('/api/webhooks/calendly')
+      .set('Content-Type', 'application/json')
+      .set('Calendly-Webhook-Signature', calendlySignatureHeader(rawBody, String(Number(t) - 400))) // outside 3-min tolerance
+      .send(rawBody);
+    expect(stale.status).toBe(401);
   });
 
-  test('DEF-020: POST /api/webhooks/inbox/:clientId/:toolId — same mount-order bug, same result (even for an arbitrary/nonexistent clientId)', async () => {
-    const res = await request(BASE)
+  test('DEF-004/DEF-020 FIXED: POST /api/webhooks/inbox/:clientId/:toolId — requires the real x-webhook-secret header now (was optional before)', async () => {
+    const noSecret = await request(BASE)
       .post('/api/webhooks/inbox/00000000-0000-4000-8000-000000000000/apollo')
       .send({ message: 'fake reply' });
-    expect(res.status).toBe(401);
+    expect(noSecret.status).toBe(401);
+
+    const withSecret = await request(BASE)
+      .post('/api/webhooks/inbox/00000000-0000-4000-8000-000000000000/apollo')
+      .set('x-webhook-secret', INBOX_SECRET)
+      .send({ message: 'fake reply' });
+    expect(withSecret.status).toBe(200); // 'apollo' has no inbox provider registered, so it's ignored — but reaches that far, not a 401
   });
 
   test('SEC-015 / DEF-012 FIXED: POST /api/webhooks/stripe now REJECTS an unsigned payload while the secret is still a placeholder (fail closed)', async () => {

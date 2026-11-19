@@ -61,7 +61,17 @@ app.use(cors({
 // Stripe webhooks must use raw body — register BEFORE express.json()
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }), stripeWebhookRoutes);
 
-app.use(express.json({ limit: '1mb' }));
+// DEF-004: Smartlead and Calendly webhook signature verification needs the
+// EXACT bytes that were sent — parsing then re-serializing JSON can change
+// byte-for-byte content and break the signature. Capture the raw body
+// alongside the normal parsed req.body (every other route keeps working
+// exactly as before).
+app.use(express.json({
+  limit: '1mb',
+  verify: (req, _res, buf) => {
+    (req as express.Request & { rawBody?: Buffer }).rawBody = buf;
+  },
+}));
 
 app.get('/api/health', async (_req, res) => {
   try {
@@ -85,7 +95,6 @@ app.use('/api/execution', campaignExecutionRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/workflows', workflowRoutes);
 app.use('/api/memory', memoryRoutes);
-app.use('/api', aiMetricsRoutes);
 app.use('/api/subscription', subscriptionRoutes);
 app.use('/api/command-center', commandCenterRoutes);
 app.use('/api/settings', settingsRoutes);
@@ -98,6 +107,20 @@ app.use('/api/owners', ownersRoutes);
 app.use('/api/inbox', inboxRoutes);
 app.use('/api/webhooks/inbox', inboxWebhookRoutes);
 app.use('/api/webhooks', webhookRoutes);
+
+// DEF-020: aiMetricsRoutes is mounted broadly at bare '/api' (its own
+// routes live under /ai-sdr, /ai-operator, /ai-engine, /dashboard — not
+// under /api/ai-metrics), with an unconditional requireAuth inside it.
+// Express runs that requireAuth for EVERY /api/* request that reaches
+// this mount, not just paths matched by ai-metrics' own routes — so it
+// used to sit ABOVE webhooks.ts/inbox-webhooks.ts and swallow their
+// (intentionally public, signature-verified instead) traffic with a
+// blanket 401 before those handlers were ever reached. Moving it to the
+// end means every more-specific mount above gets first look, exactly as
+// each of them already expects; only truly-unmatched paths (ai-metrics'
+// own routes) still reach it. This also stops it shadowing dashboard.ts's
+// own /metrics route (DEF-005) as a side effect.
+app.use('/api', aiMetricsRoutes);
 
 // Optional: background inbox sync (BullMQ + Redis). Off by default so the app
 // runs without Redis; enable with INBOX_BACKGROUND_SYNC=true.
