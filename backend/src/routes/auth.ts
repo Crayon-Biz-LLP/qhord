@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
-import { generateToken, hashPassword, verifyPassword, requireAuth, rateLimiter } from '../middleware/auth';
+import { generateToken, hashPassword, verifyPassword, requireAuth, rateLimiter, userRateLimiter } from '../middleware/auth';
 import { AuthTokenPayload, OperatorRole } from '../types';
 import speakeasy from 'speakeasy';
 import QRCode from 'qrcode';
@@ -398,7 +398,11 @@ router.post('/2fa/verify', requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-router.post('/2fa/login-verify', async (req: Request, res: Response) => {
+router.post(
+  '/2fa/login-verify',
+  rateLimiter(15 * 60 * 1000, 10),
+  userRateLimiter(15 * 60 * 1000, 10, (req) => req.body?.userId),
+  async (req: Request, res: Response) => {
   const { userId } = req.body;
   const token = String(req.body?.token || '').replace(/\s/g, '').trim();
 

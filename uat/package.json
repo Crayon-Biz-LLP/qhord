@@ -6,6 +6,7 @@
     "gen": "node gen-route-matrix.js && node gen-auth-matrix-cases.js && node gen-merge-test-cases.js",
     "test:regression": "cd api-tests && npx jest security-regression.test.js idor.test.js functional-p0.test.js functional-p0-remaining.test.js def-003-leaked-credential.test.js --testTimeout=30000 --runInBand",
     "test:security-disposable": "cd api-tests && npx jest security-disposable.test.js --testTimeout=60000 --runInBand",
+    "test:def-011-2fa-ratelimit": "cd api-tests && npx jest def-011-2fa-ratelimit.test.js --testTimeout=30000 --runInBand",
     "uat": "npm run test:regression"
   }
 }

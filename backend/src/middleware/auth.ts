@@ -70,6 +70,24 @@ export function requireRole(roles: OperatorRole[]) {
 }
 
 const ipCache = new Map<string, { count: number; resetTime: number }>();
+const userCache = new Map<string, { count: number; resetTime: number }>();
+
+// DEF-021: this no-ops entirely under NODE_ENV=development. That's
+// as-documented behavior, not a surprise — but it means a deploy that
+// never explicitly sets NODE_ENV=production gets ZERO real throttling on
+// every route guarded by this, login/register/2FA included. Logged as its
+// own defect (see Release Blockers); not changed here since it's a
+// deliberate, pre-existing dev-convenience gate, not this function's bug.
+function checkLimit(cache: Map<string, { count: number; resetTime: number }>, key: string, windowMs: number, maxRequests: number): boolean {
+  const now = Date.now();
+  let record = cache.get(key);
+  if (!record || now > record.resetTime) {
+    record = { count: 0, resetTime: now + windowMs };
+  }
+  record.count++;
+  cache.set(key, record);
+  return record.count > maxRequests;
+}
 
 export function rateLimiter(windowMs: number, maxRequests: number) {
   return (req: Request, res: Response, next: NextFunction): void => {
@@ -78,17 +96,31 @@ export function rateLimiter(windowMs: number, maxRequests: number) {
       return;
     }
     const ip = req.ip || (req.headers['x-forwarded-for'] as string) || 'unknown';
-    const now = Date.now();
-
-    let record = ipCache.get(ip);
-    if (!record || now > record.resetTime) {
-      record = { count: 0, resetTime: now + windowMs };
+    if (checkLimit(ipCache, ip, windowMs, maxRequests)) {
+      res.status(429).json({ message: 'Too many authentication attempts. Please try again later.' });
+      return;
     }
+    next();
+  };
+}
 
-    record.count++;
-    ipCache.set(ip, record);
-
-    if (record.count > maxRequests) {
+// DEF-011: per-IP alone isn't enough for a 6-digit 2FA code (1,000,000
+// combinations) — a distributed attacker spreading guesses across many
+// source IPs would never trip rateLimiter() above, but every one of those
+// requests still targets the SAME userId. This limits by userId as well,
+// stacked alongside the existing IP-based limiter, not instead of it.
+export function userRateLimiter(windowMs: number, maxRequests: number, getUserId: (req: Request) => string | undefined) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (process.env.NODE_ENV === 'development') {
+      next();
+      return;
+    }
+    const userId = getUserId(req);
+    if (!userId) {
+      next(); // no identifiable user yet — the route's own validation handles that
+      return;
+    }
+    if (checkLimit(userCache, userId, windowMs, maxRequests)) {
       res.status(429).json({ message: 'Too many authentication attempts. Please try again later.' });
       return;
     }
