@@ -199,11 +199,21 @@ describe('IDOR — Leads', () => {
 
 // ── Approvals ────────────────────────────────────────────────────────────────
 describe('IDOR — Approvals', () => {
-  test('DEF-014 (new): GET /api/approvals/history/:campaignId — B CAN read A\'s approval history', async () => {
+  test('DEF-014 FIXED: GET /api/approvals/history/:campaignId — B is now blocked from A\'s approval history', async () => {
     const res = await request(BASE).get(`/api/approvals/history/${campaignA.id}`).set('Authorization', `Bearer ${tokenFor(opB)}`);
-    expect(res.status).toBe(200); // should be 403/404 — no ownership filter on campaign_id at all
+    expect(res.status).toBe(404);
+  });
+
+  test('(positive control) operator A can still read their own campaign\'s approval history', async () => {
+    const res = await request(BASE).get(`/api/approvals/history/${campaignA.id}`).set('Authorization', `Bearer ${tokenFor(opA)}`);
+    expect(res.status).toBe(200);
     expect(res.body.approvals.length).toBeGreaterThan(0);
-    expect(res.body.approvals[0].requested_by_operator.email).toBe(opA.email); // leaks A's email
+    expect(res.body.approvals[0].requested_by_operator.email).toBe(opA.email);
+  });
+
+  test('(positive control, by-design admin access) admin can also read A\'s approval history, same platform-wide role as /review', async () => {
+    const res = await request(BASE).get(`/api/approvals/history/${campaignA.id}`).set('Authorization', `Bearer ${tokenFor(opAdmin, 'admin')}`);
+    expect(res.status).toBe(200);
   });
   test('POST /api/approvals/review — B (unrelated operator, not admin) cannot approve A\'s campaign', async () => {
     const res = await request(BASE).post('/api/approvals/review').set('Authorization', `Bearer ${tokenFor(opB)}`).send({ campaignId: campaignA.id, action: 'approve' });
