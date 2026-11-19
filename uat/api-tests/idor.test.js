@@ -231,9 +231,16 @@ describe('IDOR — Approvals', () => {
 
 // ── Legacy Inbox messages ────────────────────────────────────────────────────
 describe('IDOR — Inbox (legacy messages)', () => {
-  test('DEF-015 (new): PUT /api/inbox/:id/read — B CAN mark A\'s message read/unread', async () => {
+  test('DEF-015 FIXED: PUT /api/inbox/:id/read — B is now blocked from A\'s message', async () => {
     const res = await request(BASE).put(`/api/inbox/${inboxMessageA.id}/read`).set('Authorization', `Bearer ${tokenFor(opB)}`).send({ unread: false });
-    expect(res.status).toBe(200); // should be 403/404 — zero client/ownership filter in the handler
+    expect(res.status).toBe(404);
+    const fresh = await prisma.inboxMessage.findUnique({ where: { id: inboxMessageA.id } });
+    expect(fresh.unread).toBe(true); // B's write did NOT go through (fixture created with unread: true)
+  });
+
+  test('(positive control) operator A can still mark their own message read', async () => {
+    const res = await request(BASE).put(`/api/inbox/${inboxMessageA.id}/read`).set('Authorization', `Bearer ${tokenFor(opA)}`).send({ unread: false });
+    expect(res.status).toBe(200);
     const fresh = await prisma.inboxMessage.findUnique({ where: { id: inboxMessageA.id } });
     expect(fresh.unread).toBe(false);
   });
