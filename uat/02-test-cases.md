@@ -86,12 +86,12 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 - Test data: prompt targeting a small persona
 - Expected: A send step is present among the compiled steps
 
-**CAMP-002** [P0 / Functional] — DEF-007 (confirmed, carried): Apollo-only campaign compiles with zero send step — core business flow silently does nothing
+**CAMP-002** [P0 / Functional] — DEF-007 (fixed): a client with no send-capable channel connected is rejected at POST /campaigns/plan with a clear error, instead of silently compiling a campaign with zero send steps
 - Role: operator
-- Preconditions: Client has ONLY Apollo connected and selected as the sole channel
-- Steps: POST /campaigns/plan with Apollo as the only channel
+- Preconditions: Client has ONLY Apollo connected (no Smartlead/Brevo/Instantly/HeyReach)
+- Steps: POST /campaigns/plan with that client
 - Test data: prompt selecting Apollo only
-- Expected: Confirmed via code (manifest-builder.ts hasEmailSend): compiled steps contain only search/enrich actions, no send action — campaign will reach 'completed' having sent nothing
+- Expected: 400, success:false, a clear error naming the missing channel; no Campaign row is created. A client with a real send-capable channel connected is unaffected (positive control).
 
 **CAMP-003** [P0 / Functional] — POST /campaigns/draft creates a real, owned campaign row (prerequisite for every other campaign flow)
 - Role: operator

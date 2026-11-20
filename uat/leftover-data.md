@@ -143,3 +143,22 @@ operators last), just substitute these ids.
 - `vasanth-ct@yopmail.com` ("Vasanth") — a real operator discovered during
   this pass's DEF-019 check (see `UAT-REPORT.md`); not test data, not part of
   any cleanup here.
+
+## 5. Campaigns that compiled with zero send-capable step (DEF-007 audit, read-only)
+
+Ran 2026-11-20, read-only — scanned every non-`workflow_template` `Campaign`
+row's `CampaignStep.tool_name` values against the real sending channels
+(`smartlead`/`brevo`/`instantly`/`heyreach`). This is **not** a deletion
+candidate list — these are real campaigns a real operator tried to build
+that, before this pass's DEF-007 fix, would have silently never sent
+anything. Kept here for visibility only; nothing below has been touched.
+
+| campaign id | name | client | status | created_at | steps compiled |
+|---|---|---|---|---|---|
+| `c48bf3cd-4ee5-44d3-ade7-e798c9db9ab8` | "Campaign: Send 100 B2B leads from Apollo..." | Crayon Biz (`bfb472fe-9da6-4571-9738-d0ea56c031b2`) | draft | 2026-06-30 | only a `System` warmup/wait step — no real action step of any kind, let alone a send step |
+
+Worth noting: this campaign's own name is almost a verbatim match for
+`CreateCampaignModal.tsx`'s example placeholder text ("Send 100 B2B leads
+from Apollo to Smartlead") — i.e. this looks like a real operator trying
+exactly the flow DEF-007 was about, and silently getting nothing. 34 other
+campaigns in the database all have at least one real send-capable step.
