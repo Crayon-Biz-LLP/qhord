@@ -1,5 +1,7 @@
 import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
+import { prisma } from '../lib/prisma';
+import { workflowEngine } from '../services/workflowEngine';
 
 const router = Router();
 
@@ -124,13 +126,14 @@ router.post('/smartlead', async (req: Request, res: Response) => {
   }
   try {
     const payload = req.body;
-    console.log('[WebhookRouter] Received Smartlead webhook event:', payload.event_type || 'unknown');
+    const eventType = payload.event_type;
+    console.log('[WebhookRouter] Received Smartlead webhook event:', eventType || 'unknown');
 
-    const email = payload.lead?.email || payload.email;
-    const eventType = payload.event_type || 'Smartlead: email_replied';
-
-    if (email) {
-      console.log(`[WebhookRouter] Webhook for ${email} - event: ${eventType} (Processing skipped for now)`);
+    // DEF-008: only EMAIL_REPLY/EMAIL_OPEN can resume a parked 'wait' node
+    // today. Every other event type is still just logged — unchanged.
+    const waitEvent = SMARTLEAD_EVENT_TO_WAIT_EVENT[eventType];
+    if (waitEvent && payload.from_email && payload.to_email) {
+      await resolveAndResumeSmartleadWait(waitEvent, payload.from_email, payload.to_email, payload);
     }
 
     res.json({ success: true, message: 'Smartlead webhook processed' });
@@ -139,6 +142,47 @@ router.post('/smartlead', async (req: Request, res: Response) => {
     res.status(200).json({ success: false, error: 'Failed to process' });
   }
 });
+
+const SMARTLEAD_EVENT_TO_WAIT_EVENT: Record<string, 'reply_received' | 'email_opened'> = {
+  EMAIL_REPLY: 'reply_received',
+  EMAIL_OPEN: 'email_opened',
+};
+
+// DEF-008: resolves a Smartlead webhook back to the one client that connected
+// the sending mailbox (never by lead email alone — see release-blockers
+// instructions), then to the one lead that email belongs to under that
+// client. Logs and resumes nothing if either step doesn't resolve to exactly
+// one match, rather than guessing which tenant/lead this event is about.
+async function resolveAndResumeSmartleadWait(
+  eventType: 'reply_received' | 'email_opened',
+  fromEmail: string,
+  toEmail: string,
+  payload: Record<string, any>
+): Promise<void> {
+  const accounts = await prisma.clientToolAccount.findMany({
+    where: { tool_name: 'smartlead' },
+    select: { client_id: true, config_json: true },
+  });
+  const clientIds = [...new Set(
+    accounts.filter((a) => (a.config_json as any)?.senderEmail === fromEmail).map((a) => a.client_id)
+  )];
+  if (clientIds.length !== 1) {
+    console.warn(`[WebhookRouter] Smartlead ${eventType}: could not uniquely resolve a client for sending mailbox ${fromEmail} (found ${clientIds.length}) — not resuming any wait node.`);
+    return;
+  }
+  const clientId = clientIds[0];
+
+  const leads = await prisma.lead.findMany({ where: { client_id: clientId, email: toEmail }, select: { id: true } });
+  if (leads.length !== 1) {
+    console.warn(`[WebhookRouter] Smartlead ${eventType}: could not uniquely resolve a lead for ${toEmail} under client ${clientId} (found ${leads.length}) — not resuming any wait node.`);
+    return;
+  }
+
+  const resumedCount = await workflowEngine.resumeWaitForLead(clientId, eventType, leads[0].id, payload);
+  if (resumedCount > 0) {
+    console.log(`[WebhookRouter] Smartlead ${eventType}: resumed ${resumedCount} parked wait node(s) for lead ${leads[0].id}.`);
+  }
+}
 
 // ── POST /api/webhooks/heyreach/:token ─────────────────────────
 router.post('/heyreach/:token', async (req: Request, res: Response) => {

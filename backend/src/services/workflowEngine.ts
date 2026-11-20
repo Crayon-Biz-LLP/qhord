@@ -150,6 +150,146 @@ export class WorkflowEngine {
     return null;
   }
 
+  // DEF-008: resolves the lead this run is actually about, so a parked
+  // 'wait' node can be scoped to one specific lead rather than any lead in
+  // the client. Only checks the shapes this engine itself already produces
+  // (trigger mock payloads above, and loop-node per-item context) — if a
+  // workflow run reaches a wait node without one of these, there's no
+  // reliable way to know which lead it's for, and the caller fails loudly
+  // instead of guessing.
+  private resolveLeadEmailFromContext(previousOutputs: Record<string, any>): string | undefined {
+    const trigger = previousOutputs?.trigger || {};
+    return (
+      trigger.contact?.email ||
+      trigger.reply?.email ||
+      trigger.lead?.email ||
+      previousOutputs?.loop?.item?.email ||
+      undefined
+    );
+  }
+
+  // Computes the absolute time a 'wait' node's timeout fallback should fire,
+  // mirroring computeDelayResumeAt but for the wait node's simpler
+  // {timeout, timeoutUnit} config shape (hours/days only, per the builder UI).
+  private computeWaitTimeoutAt(config: any): Date | null {
+    const amount = Number(config.timeout);
+    if (!amount || amount <= 0) return null;
+    const msPerUnit: Record<string, number> = { hours: 3_600_000, days: 86_400_000 };
+    return new Date(Date.now() + amount * (msPerUnit[config.timeoutUnit] || msPerUnit.days));
+  }
+
+  // Shared tail end of every resume path (event match, timeout, and
+  // eventually delay if it's ever refactored to use this): walks the wait
+  // node's outgoing edges and finalizes the run, failing the run clearly if
+  // anything downstream throws rather than leaving it stuck mid-resume.
+  private async continueRunPastStep(
+    stepId: string,
+    runId: string,
+    nodeId: string,
+    workflowId: string,
+    clientId: string,
+    previousOutputs: Record<string, any>
+  ): Promise<void> {
+    try {
+      const nodes = await prisma.workflowNode.findMany({ where: { workflow_id: workflowId } });
+      const edges = await prisma.workflowEdge.findMany({ where: { workflow_id: workflowId } });
+
+      await prisma.workflowRun.update({ where: { id: runId }, data: { status: 'running' } });
+
+      const testTrace: string[] = [];
+      const outgoingEdges = edges.filter(e => e.source_node_id === nodeId);
+      for (const edge of outgoingEdges) {
+        await this.processNode(edge.target_node_id, nodes, edges, runId, clientId, previousOutputs, false, testTrace);
+      }
+
+      await this.finalizeRun(runId);
+    } catch (error: any) {
+      console.error(`[WorkflowEngine] Failed to continue run ${runId} past step ${stepId}:`, error);
+      await prisma.workflowRunStep.update({
+        where: { id: stepId },
+        data: { status: 'failed', error_message: error.message, completed_at: new Date() }
+      });
+      await prisma.workflowRun.update({
+        where: { id: runId },
+        data: { status: 'failed', completedAt: new Date(), error_message: error.message }
+      });
+    }
+  }
+
+  // Resumes parked 'wait' nodes for ONE specific lead when a real
+  // reply/open event arrives for them (DEF-008). Never touches any other
+  // lead's waiting run, even in the same client. The conditional
+  // `updateMany` (status must still be 'waiting_event') is what makes this
+  // safe against duplicate/retried webhook deliveries racing each other —
+  // only the delivery that wins the atomic claim resumes anything.
+  async resumeWaitForLead(
+    clientId: string,
+    eventType: 'reply_received' | 'email_opened',
+    leadId: string,
+    eventPayload: Record<string, any> = {}
+  ): Promise<number> {
+    const candidates = await prisma.workflowRunStep.findMany({
+      where: { status: 'waiting_event', node: { tool: 'wait' }, record_id: leadId },
+      include: { run: { include: { workflow: true } } }
+    });
+
+    let resumedCount = 0;
+    for (const step of candidates) {
+      const config = step.input_json as any;
+      if (!config || config.type !== 'event' || config.event !== eventType) continue;
+      if (step.run.workflow.client_id !== clientId) {
+        console.warn(`[WorkflowEngine] resumeWaitForLead: step ${step.id}'s record_id matched leadId ${leadId} but belongs to client ${step.run.workflow.client_id}, not ${clientId} — skipping rather than crossing tenants.`);
+        continue;
+      }
+
+      const claimed = await prisma.workflowRunStep.updateMany({
+        where: { id: step.id, status: 'waiting_event' },
+        data: { status: 'completed', completed_at: new Date(), output_json: { resumedBy: eventType, payload: eventPayload } }
+      });
+      if (claimed.count !== 1) continue; // already resumed by a concurrent/duplicate delivery
+
+      resumedCount++;
+      const previousOutputs: Record<string, any> = { ...(config._waitContext || {}) };
+      previousOutputs[step.node_id] = { resumedBy: eventType, payload: eventPayload };
+
+      await this.continueRunPastStep(step.id, step.run_id, step.node_id, step.run.workflow_id, clientId, previousOutputs);
+    }
+    return resumedCount;
+  }
+
+  // Scans for parked 'wait' node steps whose timeout fallback has elapsed
+  // with no matching event (DEF-008). Only acts on steps that carry a
+  // `timeoutAt` — steps parked by the pre-fix code never had one written, so
+  // they're structurally excluded here rather than needing a manual cutoff
+  // date; they stay parked exactly as before (disclosed known gap).
+  // Intended to be called on a recurring schedule (see queue/workflow-queue.ts).
+  async resumeDueWaitTimeouts(): Promise<void> {
+    const now = new Date();
+    const steps = await prisma.workflowRunStep.findMany({
+      where: { status: 'waiting_event', node: { tool: 'wait' } },
+      include: { run: { include: { workflow: true } } }
+    });
+
+    for (const step of steps) {
+      const config = step.input_json as any;
+      const timeoutAtRaw = config?.timeoutAt;
+      if (!timeoutAtRaw) continue;
+      const timeoutAt = new Date(timeoutAtRaw);
+      if (isNaN(timeoutAt.getTime()) || timeoutAt > now) continue;
+
+      const claimed = await prisma.workflowRunStep.updateMany({
+        where: { id: step.id, status: 'waiting_event' },
+        data: { status: 'completed', completed_at: new Date(), output_json: { resumedBy: 'timeout' } }
+      });
+      if (claimed.count !== 1) continue;
+
+      const previousOutputs: Record<string, any> = { ...(config._waitContext || {}) };
+      previousOutputs[step.node_id] = { resumedBy: 'timeout' };
+
+      await this.continueRunPastStep(step.id, step.run_id, step.node_id, step.run.workflow_id, step.run.workflow.client_id, previousOutputs);
+    }
+  }
+
   // Scans for parked Delay steps whose resume time has arrived and continues their run.
   // Intended to be called on a recurring schedule (see queue/workflow-queue.ts).
   async resumeDueDelays(): Promise<void> {
@@ -400,8 +540,44 @@ export class WorkflowEngine {
            });
            return;
          } else {
-           // 'wait' (wait for condition / external event): resumption is not implemented yet —
-           // the run parks in 'held' status until that's built.
+           // DEF-008: 'wait' for an external event. Only 'reply_received' and
+           // 'email_opened' actually resume today (see resumeWaitForLead,
+           // called from webhooks.ts once a real Smartlead event is parsed).
+           // 'condition'-type waits and the 'deal_won' event stay exactly as
+           // before — disclosed known gaps, not touched here (deal_won has no
+           // won/lost flag on Deal.stage to resume on; condition has no
+           // polling source at all).
+           const WAIT_RESUMABLE_EVENTS = new Set(['reply_received', 'email_opened']);
+           if (config.type === 'event' && WAIT_RESUMABLE_EVENTS.has(config.event)) {
+             const leadEmail = this.resolveLeadEmailFromContext(previousOutputs);
+             if (!leadEmail) {
+               throw new Error(`Wait node (event: ${config.event}) has no resolvable lead email in this run's context — cannot scope resumption to a specific lead.`);
+             }
+             const matches = await prisma.lead.findMany({ where: { client_id: clientId, email: leadEmail }, select: { id: true } });
+             if (matches.length !== 1) {
+               throw new Error(`Wait node (event: ${config.event}) could not uniquely resolve a lead for ${leadEmail} under this client (found ${matches.length}).`);
+             }
+
+             const timeoutAt = this.computeWaitTimeoutAt(config);
+             await prisma.workflowRunStep.create({
+                data: {
+                  run_id: runId,
+                  node_id: node.id,
+                  record_id: matches[0].id,
+                  status: 'waiting_event',
+                  started_at: new Date(),
+                  input_json: {
+                    ...config,
+                    _waitContext: previousOutputs,
+                    ...(timeoutAt ? { timeoutAt: timeoutAt.toISOString() } : {})
+                  }
+                }
+             });
+             return;
+           }
+
+           // resumption is not implemented for this sub-type/event — the run
+           // parks in 'held' status until that's built.
            await prisma.workflowRunStep.create({
               data: {
                 run_id: runId,

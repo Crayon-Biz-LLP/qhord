@@ -30,6 +30,18 @@ import stripeWebhookRoutes from './routes/stripe-webhook';
 import { prisma } from './lib/prisma';
 import { campaignWorker } from './workers/campaign-worker';
 import { workflowWorker } from './workers/workflow-worker';
+// Neither binding is otherwise referenced in this file. Under
+// `ts-node --transpile-only` (used by `npm run dev` and in CI), TypeScript's
+// per-file transpile has no visibility into these modules' side effects
+// (constructing the real BullMQ Worker that processes jobs, and registering
+// the recurring queue jobs in workflow-queue.ts) and silently ELIDES an
+// import whose binding is never used as a value — so both imports above
+// were never actually executed in dev, and neither worker, nor any
+// recurring job (delays, scheduled triggers, DEF-008 wait-timeouts),
+// has been running. A real `tsc` build (`npm run build`/`npm start`) isn't
+// affected — only `transpileModule`-based tooling behaves this way.
+void campaignWorker;
+void workflowWorker;
 
 const app = express();
 app.set('trust proxy', 1);

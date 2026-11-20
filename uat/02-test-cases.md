@@ -2229,12 +2229,12 @@ Full machine-readable copy: [02-test-cases.csv](./02-test-cases.csv) (314 rows).
 - Test data: n/a
 - Expected: Only Workflow X's run starts, not Y's
 
-**WF-005** [P1 / Functional/KnownGap] — DEF-008 (known, disclosed, carried): a parked 'wait' node never resumes
+**WF-005** [P1 / Functional] — DEF-008 (fixed): a parked 'wait' node for reply_received/email_opened now resumes the correct lead's run via a real Smartlead webhook, exactly once, with a timeout fallback
 - Role: operator
-- Preconditions: Workflow with a wait-type node reaches that node
-- Steps: Run the workflow past the wait node
+- Preconditions: Workflow with a wait-type node (event: reply_received or email_opened) reaches that node for a specific lead
+- Steps: Fire a real signed Smartlead EMAIL_REPLY/EMAIL_OPEN webhook for that lead
 - Test data: n/a
-- Expected: Confirmed known gap: WorkflowRun.status stays 'held' indefinitely, nothing consumes the WorkflowWaitingEvent row
+- Expected: Only that lead's parked run resumes and reaches its real downstream node; other leads/tenants with the same email are untouched; a duplicate delivery resumes it only once; an unmatched wait times out via the recurring queue job. deal_won and the 'condition' sub-type remain disclosed known gaps (Deal has no won/lost flag; no polling source exists for conditions) — not fixed in this pass.
 
 **WF-006** [P2 / Functional/KnownGap] — Known gap: no Apollo-send node exists in the builder's node palette (mirrors DEF-007 on the Workflows side)
 - Role: operator
