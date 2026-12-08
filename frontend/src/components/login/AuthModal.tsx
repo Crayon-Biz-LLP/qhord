@@ -17,7 +17,7 @@ interface AuthModalProps {
 }
 
 export const AuthModal = ({ isOpen, onClose, initialState = "signin", onSuccess, initialError }: AuthModalProps) => {
-  const { login, register, loading, mfaRequired, loginWithMfa, pendingUserId } = useAuth(false);
+  const { login, register, mfaRequired, loginWithMfa, pendingUserId } = useAuth(false);
   const router = useRouter();
   const [isLogin, setIsLogin] = useState(initialState === "signin");
   const [email, setEmail] = useState("");
@@ -53,29 +53,51 @@ export const AuthModal = ({ isOpen, onClose, initialState = "signin", onSuccess,
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setSuccessMessage(null);
+
+    // Chrome autofill can set the visible input value without firing React's
+    // onChange, leaving `email`/`password` state empty even though the field
+    // shows the autofilled value. Fall back to reading the live form values
+    // so autofilled submissions still work.
+    const formData = new FormData(e.currentTarget);
+    const effectiveEmail = email || ((formData.get("email") as string) || "");
+    const effectivePassword = password || ((formData.get("password") as string) || "");
+    const effectiveName = name || ((formData.get("name") as string) || "");
+
+    if (mfaRequired && pendingUserId) {
+      if (!mfaCode.trim()) {
+        setError("Enter the 6-digit code from your authenticator app.");
+        return;
+      }
+    } else if (isLogin) {
+      if (!effectiveEmail.trim() || !effectivePassword.trim()) {
+        setError("Email and password are required.");
+        return;
+      }
+    } else {
+      if (!effectiveName.trim() || !effectiveEmail.trim() || !effectivePassword.trim()) {
+        setError("Name, email, and password are required.");
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
       if (mfaRequired && pendingUserId) {
         await loginWithMfa(pendingUserId, mfaCode);
         if (onSuccess) onSuccess();
       } else if (isLogin) {
-        const result = await login(email, password);
+        const result = await login(effectiveEmail, effectivePassword);
         if (result && result.mfaRequired) {
           // Do nothing, UI will switch to MFA view
         } else {
           if (onSuccess) onSuccess();
         }
       } else {
-        if (!name) {
-          setError("Name is required");
-          setSubmitting(false);
-          return;
-        }
-        await register(name, email, password);
+        await register(effectiveName, effectiveEmail, effectivePassword);
         setSuccessMessage("Registration successful! A verification link has been sent to your email. Please verify before logging in.");
         setIsLogin(true); // Switch to sign in view
       }
@@ -297,14 +319,14 @@ export const AuthModal = ({ isOpen, onClose, initialState = "signin", onSuccess,
                         </>
                       ) : isLogin ? (
                         <>
-                          <UnderlineInput label="Email ID*" placeholder="Enter your email" type="email" value={email} onChange={setEmail} />
-                          <UnderlineInput label="Password*" placeholder="Enter your password" type="password" value={password} onChange={setPassword} />
+                          <UnderlineInput label="Email ID*" placeholder="Enter your email" type="email" value={email} onChange={setEmail} name="email" autoComplete="username" />
+                          <UnderlineInput label="Password*" placeholder="Enter your password" type="password" value={password} onChange={setPassword} name="password" autoComplete="current-password" />
                         </>
                       ) : (
                         <>
-                          <UnderlineInput label="Name*" placeholder="Full Name" value={name} onChange={setName} />
-                          <UnderlineInput label="Email ID*" placeholder="Email Address" type="email" value={email} onChange={setEmail} />
-                          <UnderlineInput label="Password*" placeholder="Create Password" type="password" value={password} onChange={setPassword} />
+                          <UnderlineInput label="Name*" placeholder="Full Name" value={name} onChange={setName} name="name" autoComplete="name" />
+                          <UnderlineInput label="Email ID*" placeholder="Email Address" type="email" value={email} onChange={setEmail} name="email" autoComplete="username" />
+                          <UnderlineInput label="Password*" placeholder="Create Password" type="password" value={password} onChange={setPassword} name="password" autoComplete="new-password" />
                         </>
                       )}
 
@@ -343,7 +365,7 @@ export const AuthModal = ({ isOpen, onClose, initialState = "signin", onSuccess,
                     <div className="pt-1 md:pt-2 space-y-4 md:space-y-6">
                       <motion.button
                         type="submit"
-                        disabled={submitting || loading}
+                        disabled={submitting}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         className="w-full group py-3 md:py-3.5 bg-[#1a1510] text-white rounded-xl font-black text-[9px] md:text-[10px] uppercase tracking-[0.4em] md:tracking-[0.5em] shadow-xl relative overflow-hidden flex items-center justify-center gap-2 md:gap-3 disabled:opacity-50"
@@ -400,7 +422,7 @@ export const AuthModal = ({ isOpen, onClose, initialState = "signin", onSuccess,
   );
 };
 
-const UnderlineInput = ({ label, placeholder, value, onChange, type = "text" }: any) => {
+const UnderlineInput = ({ label, placeholder, value, onChange, type = "text", name, autoComplete }: any) => {
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -413,7 +435,8 @@ const UnderlineInput = ({ label, placeholder, value, onChange, type = "text" }: 
       </label>
       <div className="relative">
         <input
-          required
+          name={name}
+          autoComplete={autoComplete}
           type={inputType}
           value={value}
           onChange={(e) => onChange(e.target.value)}
