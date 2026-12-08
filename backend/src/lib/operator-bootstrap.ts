@@ -34,27 +34,24 @@ export async function ensureOperatorBootstrap(operatorId: string) {
   }
 
   if (!operator.workspace) {
-    const anyWorkspace = await prisma.workspace.findFirst();
-    if (anyWorkspace) {
-      operator = await prisma.operator.update({
-        where: { id: operatorId },
-        data: { workspace_id: anyWorkspace.id },
-        include: { workspace: true, settings: true },
-      });
-    } else {
-      operator = await prisma.operator.update({
-        where: { id: operatorId },
-        data: {
-          workspace: {
-            create: {
-              name: 'Default Workspace',
-              domain: 'company.com',
-            },
+    // DEF-019: this used to fall back to prisma.workspace.findFirst() —
+    // whatever workspace happened to be first in the table, with ZERO
+    // relation to this operator — and silently merge them into it,
+    // leaking that workspace's real team roster via GET /api/settings.
+    // Every workspace-less operator now always gets a fresh workspace of
+    // their own, the same way the Google OAuth signup path already does.
+    operator = await prisma.operator.update({
+      where: { id: operatorId },
+      data: {
+        workspace: {
+          create: {
+            name: `${operator.name}'s Workspace`,
+            domain: operator.email.split('@')[1] || 'company.com',
           },
         },
-        include: { workspace: true, settings: true },
-      });
-    }
+      },
+      include: { workspace: true, settings: true },
+    });
   }
 
   return operator;

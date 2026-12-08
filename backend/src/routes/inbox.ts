@@ -82,6 +82,17 @@ router.put('/:id/read', async (req: Request, res: Response) => {
     const { id } = req.params;
     const { unread } = req.body;
 
+    // DEF-015: this had no client/ownership filter at all — any
+    // authenticated operator could mark any other tenant's inbox message
+    // read/unread just by knowing/guessing its id.
+    const existing = await prisma.inboxMessage.findFirst({
+      where: { id, client: { created_by_operator_id: req.user!.id } },
+      select: { id: true }
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Message not found' });
+    }
+
     const message = await prisma.inboxMessage.update({
       where: { id },
       data: {

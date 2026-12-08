@@ -1,9 +1,19 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../lib/prisma';
+import { requireAuth } from '../middleware/auth';
 
 const router = Router();
 
-router.get('/metrics', async (req: Request, res: Response) => {
+// This route previously had no auth at all — harmless only because
+// index.ts's /api mount order (DEF-020) meant ai-metrics.ts's identically
+// pathed /dashboard/metrics always answered first, making this dead code
+// (DEF-005). Fixing DEF-020 makes this route reachable for the first time,
+// so it needs its own real auth now — without this it would 500 on every
+// call (req.user!.id on an unset req.user). This also fixes a real,
+// previously-hidden product bug: frontend/src/app/dashboard/page.tsx only
+// ever reads dashboardMetrics.totalLeads, a field ai-metrics.ts's shape
+// never had — the real lead count has never actually displayed until now.
+router.get('/metrics', requireAuth, async (req: Request, res: Response) => {
   try {
     const operatorId = req.user!.id;
     const client = await prisma.client.findFirst({

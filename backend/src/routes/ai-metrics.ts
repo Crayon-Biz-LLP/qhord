@@ -4,11 +4,19 @@ import { requireAuth } from '../middleware/auth';
 
 const router = Router();
 
-// Apply authentication to all routes
-router.use(requireAuth);
+// DEF-020: this router is mounted at bare '/api' in index.ts (its own
+// routes live under /ai-sdr, /ai-operator, /ai-engine, /dashboard — not
+// under a dedicated /api/ai-metrics prefix). A router-level
+// router.use(requireAuth) here runs for EVERY request that reaches this
+// router, including ones that don't match any route defined below — so it
+// still intercepted unmatched /api/* paths (e.g. a deleted route) with its
+// own 401 before Express could ever return a real 404, even after fixing
+// the mount ORDER in index.ts. Applying requireAuth per-route instead
+// means a path this router doesn't recognize at all now correctly falls
+// through to Express's own 404, not this router's auth check.
 
 // AI SDR Metrics
-router.get('/ai-sdr/metrics', async (req: Request, res: Response) => {
+router.get('/ai-sdr/metrics', requireAuth, async (req: Request, res: Response) => {
   try {
     const operatorId = req.user!.id;
 
@@ -81,7 +89,7 @@ router.get('/ai-sdr/metrics', async (req: Request, res: Response) => {
 });
 
 // AI Operator Metrics
-router.get('/ai-operator/metrics', async (req: Request, res: Response) => {
+router.get('/ai-operator/metrics', requireAuth, async (req: Request, res: Response) => {
   try {
     const operatorId = req.user!.id;
 
@@ -129,7 +137,7 @@ router.get('/ai-operator/metrics', async (req: Request, res: Response) => {
 });
 
 // AI Engine Metrics
-router.get('/ai-engine/metrics', async (req: Request, res: Response) => {
+router.get('/ai-engine/metrics', requireAuth, async (req: Request, res: Response) => {
   try {
     const operatorId = req.user!.id;
 
@@ -179,7 +187,7 @@ router.get('/ai-engine/metrics', async (req: Request, res: Response) => {
 });
 
 // Dashboard Metrics
-router.get('/dashboard/metrics', async (req: Request, res: Response) => {
+router.get('/dashboard/metrics', requireAuth, async (req: Request, res: Response) => {
   try {
     const operatorId = req.user!.id;
 

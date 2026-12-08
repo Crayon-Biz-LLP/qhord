@@ -95,11 +95,18 @@ router.put('/:id', async (req: Request, res: Response) => {
     const { id } = req.params;
     const { stage, health, auto, name, contact, company, amount, campaignId, ownerOperatorId, estimatedCloseDate } = req.body;
 
+    // DEF-013: this had NO ownership check at all — unlike every other
+    // mutating route in the app, any authenticated operator could update
+    // any other tenant's deal just by knowing/guessing its id.
+    const existing = await prisma.deal.findFirst({
+      where: { id, client: { created_by_operator_id: req.user!.id } },
+      select: { client_id: true },
+    });
+    if (!existing) {
+      return res.status(404).json({ success: false, error: 'Deal not found' });
+    }
+
     if (campaignId) {
-      const existing = await prisma.deal.findUnique({ where: { id }, select: { client_id: true } });
-      if (!existing) {
-        return res.status(404).json({ success: false, error: 'Deal not found' });
-      }
       const campaign = await prisma.campaign.findFirst({ where: { id: campaignId, client_id: existing.client_id }, select: { id: true } });
       if (!campaign) {
         return res.status(400).json({ success: false, error: 'Campaign not found for this client.' });

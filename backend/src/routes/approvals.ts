@@ -277,6 +277,20 @@ router.get('/pending', async (req: Request, res: Response) => {
 router.get('/history/:campaignId', async (req: Request, res: Response) => {
   try {
     const { campaignId } = req.params;
+    const operatorId = req.user!.id;
+    const isAdmin = req.user!.role === 'admin';
+
+    // DEF-014: this had no ownership check at all — any authenticated
+    // operator could read any other tenant's approval history, including
+    // the requester/approver's real name and email. Same owner-or-admin
+    // rule /review already uses (admin is the platform-wide approver role).
+    const campaign = await prisma.campaign.findFirst({
+      where: { id: campaignId, ...(isAdmin ? {} : { created_by_operator_id: operatorId }) },
+      select: { id: true }
+    });
+    if (!campaign) {
+      return res.status(404).json({ error: 'Campaign not found' });
+    }
 
     const approvals = await prisma.campaignApproval.findMany({
       where: {

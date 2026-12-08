@@ -5,8 +5,18 @@ import { encrypt, decrypt } from '../config/encryption';
 import { ApolloService } from '../services/apollo.service';
 import { SmartLeadService } from '../services/smartlead.service';
 import { validateToolKey } from '../validators';
+import { requireClientOwnership } from '../middleware/ownership';
 
 const router = Router();
+
+/** DEF-017: every :id-keyed route below looked up a ClientToolAccount by id
+ * alone, with no check that its client belongs to the caller. This is the
+ * shared fix — used wherever a route takes an account id directly. */
+async function getOwnedToolAccount(accountId: string, operatorId: string) {
+  return prisma.clientToolAccount.findFirst({
+    where: { id: accountId, client: { created_by_operator_id: operatorId } },
+  });
+}
 
 router.get('/', async (_req: Request, res: Response) => {
   try {
@@ -35,6 +45,14 @@ router.get('/apollo/status', async (req: Request, res: Response) => {
   }
 
   try {
+    // DEF-017g: validateConnection() resolves this id straight to a real,
+    // decrypted Apollo key via the service layer — same unscoped-lookup bug
+    // as the mailbox routes below, just one layer deeper.
+    const owned = await getOwnedToolAccount(clientAccountId, req.user!.id);
+    if (!owned) {
+      res.status(404).json({ success: false, error: 'Tool account not found' });
+      return;
+    }
     const apolloService = new ApolloService();
     const result = await apolloService.validateConnection(clientAccountId);
     res.json(result);
@@ -58,7 +76,7 @@ router.get('/apollo/mailboxes', async (req: Request, res: Response) => {
   }
 
   try {
-    const account = await prisma.clientToolAccount.findUnique({ where: { id: accountId } });
+    const account = await getOwnedToolAccount(accountId, req.user!.id);
     if (!account) {
       res.status(404).json({ success: false, error: 'Tool account not found' });
       return;
@@ -107,7 +125,7 @@ router.get('/smartlead/mailboxes', async (req: Request, res: Response) => {
   }
 
   try {
-    const account = await prisma.clientToolAccount.findUnique({ where: { id: accountId } });
+    const account = await getOwnedToolAccount(accountId, req.user!.id);
     if (!account) {
       res.status(404).json({ success: false, error: 'Tool account not found' });
       return;
@@ -135,7 +153,7 @@ router.get('/smartlead/mailboxes', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/accounts/:clientId', async (req: Request, res: Response) => {
+router.get('/accounts/:clientId', requireClientOwnership, async (req: Request, res: Response) => {
   const { clientId } = req.params;
   try {
     const accounts = await prisma.clientToolAccount.findMany({
@@ -172,6 +190,18 @@ router.post('/accounts', async (req: Request, res: Response) => {
   }
 
   try {
+    // DEF-017e: clientId came from the request body (not a route param), so
+    // it never went through requireClientOwnership — any operator could
+    // attach a brand-new tool account to any other tenant's client.
+    const ownedClient = await prisma.client.findFirst({
+      where: { id: clientId, created_by_operator_id: req.user!.id },
+      select: { id: true },
+    });
+    if (!ownedClient) {
+      res.status(404).json({ message: 'Client not found' });
+      return;
+    }
+
     // Validate key before saving
     try {
       await validateToolKey(toolName, apiKey);
@@ -210,9 +240,7 @@ router.post('/accounts', async (req: Request, res: Response) => {
 router.post('/accounts/:id/test', async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
-    const account = await prisma.clientToolAccount.findUnique({
-      where: { id }
-    });
+    const account = await getOwnedToolAccount(id, req.user!.id);
 
     if (!account) {
       res.status(404).json({ message: 'Tool account not found' });
@@ -273,6 +301,12 @@ router.patch('/accounts/:id/config', async (req: Request, res: Response) => {
   const { config } = req.body as { config: Record<string, unknown> };
 
   try {
+    const owned = await getOwnedToolAccount(id, req.user!.id);
+    if (!owned) {
+      res.status(404).json({ success: false, message: 'Tool account not found' });
+      return;
+    }
+
     const updated = await prisma.clientToolAccount.update({
       where: { id },
       data: { config_json: (config ?? {}) as any },
@@ -299,6 +333,12 @@ router.patch('/accounts/:id/config', async (req: Request, res: Response) => {
 router.delete('/accounts/:id', async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
+    const owned = await getOwnedToolAccount(id, req.user!.id);
+    if (!owned) {
+      res.status(404).json({ message: 'Tool account not found' });
+      return;
+    }
+
     await prisma.clientToolAccount.delete({
       where: { id }
     });

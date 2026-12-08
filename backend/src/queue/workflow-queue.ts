@@ -37,3 +37,15 @@ workflowQueue.add('check-scheduled-triggers', {}, {
   removeOnComplete: true,
   removeOnFail: true
 }).catch((err) => console.error('[workflow-queue] Failed to schedule check-scheduled-triggers repeat job:', err));
+
+// DEF-008: recurring job that resumes parked 'wait' nodes whose timeout
+// fallback has elapsed with no matching event. Safe to enable immediately —
+// resumeDueWaitTimeouts() only acts on steps carrying a `timeoutAt`, which
+// only the fixed wait-node code writes, so any run parked before this
+// deploy is structurally skipped rather than mass-resumed on the first scan.
+workflowQueue.add('check-wait-timeouts', {}, {
+  repeat: { every: 60_000 },
+  jobId: 'check-wait-timeouts-repeat',
+  removeOnComplete: true,
+  removeOnFail: true
+}).catch((err) => console.error('[workflow-queue] Failed to schedule check-wait-timeouts repeat job:', err));

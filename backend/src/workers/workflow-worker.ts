@@ -42,6 +42,8 @@ export class WorkflowWorker {
         await workflowEngine.resumeDueDelays();
       } else if (job.name === 'check-scheduled-triggers') {
         await runDueScheduledTriggers();
+      } else if (job.name === 'check-wait-timeouts') {
+        await workflowEngine.resumeDueWaitTimeouts();
       } else {
         console.warn(`[WorkflowWorker] Unknown job type: ${job.name}`);
       }

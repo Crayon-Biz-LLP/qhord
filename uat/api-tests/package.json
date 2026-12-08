@@ -1,0 +1,11 @@
+{
+  "name": "qhord-uat-api-tests",
+  "private": true,
+  "scripts": { "test": "jest --runInBand" },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "bcrypt": "^5.1.1"
+  }
+}

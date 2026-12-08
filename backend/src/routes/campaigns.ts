@@ -7,6 +7,12 @@ import { PlannerMemoryService } from '../services/planner-memory.service';
 const router = Router();
 const plannerMemoryService = new PlannerMemoryService();
 
+// Canonical tool names (see config/demo-stack.ts's canonicalToolName) that
+// can actually deliver a campaign send, per action-resolver.ts's real
+// SEND_ACTIONS handling. Apollo/Hunter/BetterContacts/Calendly are
+// sourcing/enrichment/scheduling only — deliberately excluded.
+const SEND_CAPABLE_TOOLS = new Set(['Smartlead', 'Brevo', 'Instantly', 'HeyReach']);
+
 // Every route requires real auth, including /plan and GET / — these used to
 // be exempted "for testing", which meant anyone could create campaigns
 // (burning LLM calls) or list campaigns unauthenticated, and silently fell
@@ -163,6 +169,21 @@ router.post('/plan', async (req: Request, res: Response) => {
 
     // Get active tools
     const activeTools = await getActiveToolsForClient(operatorId, clientId);
+
+    // DEF-007: a client with only Apollo (or any non-sending tool) connected
+    // used to compile a campaign with zero send steps — a real campaign row,
+    // looking like a success, that could never actually send anything. Apollo
+    // is a sourcing/enrichment tool here (see action-resolver.ts — it has no
+    // send action), not a sending channel, so this is checked before running
+    // the compiler at all rather than discovering it after the fact.
+    const hasSendCapableTool = activeTools.some((t) => SEND_CAPABLE_TOOLS.has(t));
+    if (!hasSendCapableTool) {
+      return res.status(400).json({
+        success: false,
+        error: 'This client has no connected channel that can actually send a campaign (Smartlead, Brevo, Instantly, or HeyReach). Connect one in Tools settings before building a campaign.'
+      } as CampaignPlanResponse);
+    }
+
     const memoryInsights = await plannerMemoryService.getInsights(operatorId, prompt, activeTools);
 
     // Run the campaign compiler

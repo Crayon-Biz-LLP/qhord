@@ -5,19 +5,21 @@ import { ingestConversation } from '../services/inbox-sync.service';
 // Public webhook receiver for inbound replies (no auth — verified by shared secret).
 // Configure each tool's webhook URL as:
 //   POST /api/webhooks/inbox/:clientId/:toolId
-// and (optionally) send header `x-webhook-secret: <INBOX_WEBHOOK_SECRET>`.
+// and send header `x-webhook-secret: <INBOX_WEBHOOK_SECRET>`.
 const router = Router();
 
 router.post('/:clientId/:toolId', async (req: Request, res: Response) => {
   const { clientId, toolId } = req.params;
 
-  // optional shared-secret verification
+  // DEF-004: the secret check used to be optional — if INBOX_WEBHOOK_SECRET
+  // was never set, this accepted anything from anyone. Fail closed instead.
   const requiredSecret = process.env.INBOX_WEBHOOK_SECRET;
-  if (requiredSecret) {
-    const provided = req.header('x-webhook-secret');
-    if (provided !== requiredSecret) {
-      return res.status(401).json({ success: false, error: 'Invalid webhook secret' });
-    }
+  if (!requiredSecret) {
+    return res.status(503).json({ success: false, error: 'Webhook not configured' });
+  }
+  const provided = req.header('x-webhook-secret');
+  if (provided !== requiredSecret) {
+    return res.status(401).json({ success: false, error: 'Invalid webhook secret' });
   }
 
   const provider = getInboxProvider(toolId);

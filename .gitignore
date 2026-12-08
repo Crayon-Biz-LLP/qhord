@@ -8,3 +8,10 @@
 backend/bun.lockb
 frontend/bun.lockb
 frontend/.next
+# UAT tooling — isolated test workspaces, never part of the app build
+uat/api-tests/node_modules/
+uat/playwright/node_modules/
+uat/playwright/screenshots/
+uat/playwright/results/
+uat/playwright/.playwright-artifacts-*/
+uat/playwright/.last-run.json
